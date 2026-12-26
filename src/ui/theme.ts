@@ -1,6 +1,9 @@
 // The look of Tocata: night blue, cream and orange, the colors of its icon.
 // It is a gtkrc text, the style language of GTK 2. engine "" turns off the
 // image engine of the Maemo themes, and a thickness of 0 removes the 3D edges.
+// Each style repeats it, because a style does not copy it from its parent. The
+// Buttons have no hover colour: on a touch screen the pointer stays where the
+// finger was. The Hildon classes are named, because the Maemo themes have rules for them.
 const NIGHT = '#141b29';
 const PANEL = '#1c2638';
 const KEY = '#2a3850';
@@ -43,9 +46,10 @@ style "tocata" {
 }
 
 style "tocata-button" = "tocata" {
+  engine "" { }
   bg[NORMAL] = "${KEY}"
   bg[ACTIVE] = "${ORANGE}"
-  bg[PRELIGHT] = "${KEY_LIT}"
+  bg[PRELIGHT] = "${KEY}"
   bg[INSENSITIVE] = "${PANEL}"
   fg[ACTIVE] = "${NIGHT}"
   GtkButton::child-displacement-x = 0
@@ -53,10 +57,12 @@ style "tocata-button" = "tocata" {
 }
 
 style "tocata-entry" = "tocata" {
+  engine "" { }
   GtkEntry::inner-border = { 10, 10, 4, 4 }
 }
 
 style "tocata-off" = "tocata" {
+  engine "" { }
   bg[NORMAL] = "${PANEL}"
   bg[ACTIVE] = "${PANEL}"
   bg[PRELIGHT] = "${PANEL}"
@@ -65,12 +71,26 @@ style "tocata-off" = "tocata" {
   fg[PRELIGHT] = "${FADED}"
 }
 
+style "tocata-on" = "tocata" {
+  engine "" { }
+  bg[NORMAL] = "${ORANGE}"
+  bg[ACTIVE] = "${ORANGE}"
+  bg[PRELIGHT] = "${ORANGE}"
+  fg[NORMAL] = "${NIGHT}"
+  fg[ACTIVE] = "${NIGHT}"
+  fg[PRELIGHT] = "${NIGHT}"
+}
+
 style "tocata-list" = "tocata" {
+  engine "" { }
+  base[ACTIVE] = "${ORANGE}"
+  text[ACTIVE] = "${NIGHT}"
   GtkTreeView::vertical-separator = 10
   GtkTreeView::horizontal-separator = 12
 }
 
 style "tocata-range" = "tocata" {
+  engine "" { }
   GtkRange::slider-width = 30
   GtkRange::trough-border = 0
   GtkScale::slider-length = 44
@@ -81,6 +101,7 @@ style "tocata-range" = "tocata" {
 }
 
 style "tocata-scrollbar" = "tocata" {
+  engine "" { }
   GtkRange::slider-width = 24
   GtkRange::trough-border = 0
   GtkRange::stepper-size = 0
@@ -89,10 +110,12 @@ style "tocata-scrollbar" = "tocata" {
 }
 
 class "GtkWidget" style "tocata"
+class "HildonWindow" style "tocata"
+class "HildonBanner" style "tocata"
 class "GtkButton" style "tocata-button"
 widget_class "*GtkButton*" style "tocata-button"
-widget_class "*GtkToggleButton*" style "tocata-button"
 widget "*tocata-off*" style "tocata-off"
+widget "*tocata-on*" style "tocata-on"
 class "GtkTreeView" style "tocata-list"
 class "GtkEntry" style "tocata-entry"
 class "GtkScale" style "tocata-range"

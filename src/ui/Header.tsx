@@ -1,4 +1,4 @@
-import { Box, Image, ToggleButton } from '@maemo-react/widgets';
+import { Box, Button, Image } from '@maemo-react/widgets';
 import type { View } from '../spotify/store.js';
 import { SPOTIFY_LOGO } from '../assets/logo.js';
 
@@ -18,9 +18,17 @@ export function Header({ view, onOpen }: { view: View; onOpen: (view: View) => v
   return (
     <Box spacing={4}>
       {TABS.map(([key, title]) => (
-        <ToggleButton key={key} active={view === key} onToggle={() => onOpen(key)} expand fill heightRequest={48}>
+        // The new key makes a new button, as in Key: GTK reads the style of the text only once.
+        <Button
+          key={view === key ? key + '-on' : key}
+          name={view === key ? 'tocata-on' : undefined}
+          expand
+          fill
+          heightRequest={48}
+          onClick={() => onOpen(key)}
+        >
           {title}
-        </ToggleButton>
+        </Button>
       ))}
       <Image data={SPOTIFY_LOGO} width={128} height={48} />
     </Box>

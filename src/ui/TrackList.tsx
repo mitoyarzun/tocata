@@ -34,7 +34,7 @@ export function TrackList({ tracks, selected, onSelect, children }: {
         data={tracks.map((t, i) => ({ key: keyOf(t, i), title: cut(t.title, TITLE_CHARS), by: cut(t.by, BY_CHARS) }))}
       />
       <Label wrap xalign={0} widthRequest={650}>
-        {track ? track.title + '\n' + [track.by, track.album].filter((s) => s !== '').join('\n') : 'Tap a track to see all of its details.'}
+        {track ? track.title + '\n' + [track.by, track.album].filter((s) => s !== '').join(' · ') : 'Tap a track to see all of its details.\n'}
       </Label>
       <Box spacing={6}>
         {children}

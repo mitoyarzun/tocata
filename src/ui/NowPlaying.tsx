@@ -7,8 +7,8 @@ import { SEEK_STEP_MS, type State, type Store } from '../spotify/store.js';
 import type { Playback, Track } from '../spotify/types.js';
 import { escape } from './text.js';
 
-/** The width of the text beside the cover. A GTK label needs it to wrap. */
-const TEXT_WIDTH = 380;
+/** The width of the text beside the cover: 364 pixels are free on the N810. A GTK label needs it to wrap. */
+const TEXT_WIDTH = 360;
 
 /** Shows the time. Only this label changes each second, not the screen. */
 function Position({ playback, running }: { playback: Playback; running: boolean }) {

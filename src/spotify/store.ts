@@ -2,8 +2,8 @@
 // useSyncExternalStore. No React and no GTK here, so the tests run in Node.
 //
 // The Web API has no push channel, so the store asks for the playback. It
-// asks rarely: every 10 s while music plays, at the end of a track, 1 s after
-// a command, and never while another window is on top.
+// asks rarely: every 10 s while music plays, at the end of a track, just after a
+// command, and never while another window is on top.
 import { MAX_ITEMS, SEARCH_PAGE, type Api } from './api.js';
 import { SpotifyError } from './errors.js';
 import { positionAt } from './model.js';
@@ -14,6 +14,8 @@ export const POLL_PLAYING_MS = 10_000;
 export const POLL_IDLE_MS = 30_000;
 /** Spotify needs a moment before its state shows a command. */
 export const AFTER_COMMAND_MS = 1000;
+/** After a skip, ask this early. If the old track is still there, ask once more. */
+export const AFTER_SKIP_MS = 500;
 /** Ask this long after the end of a track for the next one. */
 const TRACK_END_MS = 1500;
 /** The seek buttons of an episode, as Spotify's design rules ask. */
@@ -75,6 +77,8 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
   /** A command makes older answers useless: they show the state before it. */
   let epoch = 0;
   let searchId = 0;
+  /** The uri of the track that the user skipped, until the next answer. */
+  let skipped: string | null = null;
   const listeners = new Set<() => void>();
 
   function set(patch: Partial<State>) {
@@ -121,9 +125,12 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     if (polling || !state.signedIn) return;
     polling = true;
     const mine = epoch;
+    let again = false;
     try {
       const playback = await api.playback();
       if (mine === epoch) {
+        again = skipped !== null && playback?.track?.uri === skipped;
+        skipped = null;
         const before = state.playback?.track?.uri;
         set({ playback, problem: null });
         if (state.view === 'queue' && playback?.track?.uri !== before) void loadQueue();
@@ -134,7 +141,7 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     } finally {
       polling = false;
       // After a command, run() has set its own earlier time.
-      if (mine === epoch) schedule(nextPoll());
+      if (mine === epoch) schedule(again ? AFTER_COMMAND_MS : nextPoll());
       else if (timer === null) schedule(AFTER_COMMAND_MS);
     }
   }
@@ -143,6 +150,7 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
   async function run(guess: Partial<Playback> | null, send: () => Promise<void>, done?: string): Promise<boolean> {
     if (!state.signedIn) return false;
     const mine = ++epoch;
+    skipped = null;
     stopTimer();
     if (guess && state.playback) set({ playback: { ...state.playback, ...guess } });
     try {
@@ -157,7 +165,7 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
       }
       return false;
     } finally {
-      if (mine === epoch) schedule(AFTER_COMMAND_MS);
+      if (mine === epoch) schedule(skipped === null ? AFTER_COMMAND_MS : AFTER_SKIP_MS);
     }
   }
 
@@ -197,6 +205,14 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     }
   }
 
+  const skip = (send: () => Promise<void>) => {
+    const uri = state.playback?.track?.uri ?? null;
+    return run(null, async () => {
+      await send();
+      skipped = uri;
+    });
+  };
+
   /** Remove both flags: the guess changes which of the two is permitted. */
   const unblocked = (p: Playback) => new Set([...p.blocked].filter((b) => b !== 'pausing' && b !== 'resuming'));
 
@@ -228,8 +244,8 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
       const guess = { playing: !p.playing, progressMs: positionAt(p, at), at, blocked: unblocked(p) };
       await run(guess, p.playing ? api.pause : api.resume);
     },
-    next: () => run(null, api.next),
-    previous: () => run(null, api.previous),
+    next: () => skip(api.next),
+    previous: () => skip(api.previous),
     async seekBy(ms: number) {
       const p = state.playback;
       if (!p?.track) return;

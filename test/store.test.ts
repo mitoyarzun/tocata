@@ -198,3 +198,23 @@ test('when the sign-in ended, the first screen says so', async () => {
   expect(get()).toMatchObject({ signedIn: false, signInMessage: 'The sign-in ended.' });
   expect(api.playback).toHaveBeenCalledTimes(1);
 });
+
+test('after a skip it asks early, and once more when Spotify still gives the old track', async () => {
+  const { store, api, time, get, setPlayback } = setup();
+  store.start();
+  await time.settle();
+  await store.next();
+  expect(time.waiting()).toEqual([500]);
+  await time.advance(500);
+  expect(api.playback).toHaveBeenCalledTimes(2);
+  expect(time.waiting()).toEqual([1000]);
+  setPlayback(playback(0, { track: track(2) }));
+  await time.advance(1000);
+  expect(get().playback?.track?.uri).toBe('test:track:2');
+  expect(time.waiting()).toEqual([10_000]);
+
+  await store.previous(); // the first track of a list starts again: no endless questions
+  await time.advance(1500);
+  expect(api.playback).toHaveBeenCalledTimes(5);
+  expect(time.waiting()).toEqual([10_000]);
+});
