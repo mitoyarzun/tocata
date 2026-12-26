@@ -4,7 +4,7 @@ import { App } from './App.js';
 import { demoFetch, demoStorage } from './demo.js';
 import { createApi } from './spotify/api.js';
 import { createSession } from './spotify/session.js';
-import { createStore } from './spotify/store.js';
+import { createStore, type View } from './spotify/store.js';
 
 // --demo: invented music and devices, no network, and the real sign-in is not
 // read. For screenshots and for work on the screens.
@@ -16,5 +16,11 @@ const now = Date.now;
 const session = createSession({ fetch, storage: demo ? demoStorage() : localStorage, now });
 const api = createApi({ fetch, session, now, setTimeout, clearTimeout });
 const store = createStore({ api, session, now, setTimeout, clearTimeout, banner });
+
+// --demo --view=queue: start at another screen, for a picture of it.
+const view = demo ? args.find((a) => a.startsWith('--view='))?.slice(7) : undefined;
+if (view === 'signed-out') store.disconnect();
+else if (view) store.openView(view as View);
+if (view === 'search') void store.search('demo');
 
 render(<App store={store} title={demo ? 'Tocata (demo)' : 'Tocata'} />);

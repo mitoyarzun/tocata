@@ -21,7 +21,7 @@ cover are invented.
 ## Set up
 
 You need Node 22, a checkout of maemo-react in `../maemo-react`, and
-`maemo-react-runtime` 0.5.0 on the tablet.
+`maemo-react-runtime` 0.5.1 on the tablet.
 
 1. In the [Spotify dashboard](https://developer.spotify.com/dashboard), make
    an app with the Web API and the redirect address
@@ -62,6 +62,9 @@ npm run typecheck
 npm run build
 <maemo-react>/runtime/build/desktop/bin/maemo-react-host dist/app.js --demo
 ```
+
+`--demo --view=search` starts at another screen: `search`, `queue`, `devices`,
+`account` or `signed-out`.
 
 `src/spotify` has the logic without React or GTK: the session, the API client,
 the store and the parsers. `src/ui` has the screens. `src/demo.ts` imitates

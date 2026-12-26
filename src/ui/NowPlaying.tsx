@@ -88,7 +88,7 @@ export function NowPlaying({ state, store, visible, running }: { state: State; s
           </Button>
         </Box>
         <Box spacing={8}>
-          <Label xalign={0} ellipsize="end" widthRequest={150}>{device?.name ?? 'No device'}</Label>
+          <Label xalign={0} ellipsize="end" widthRequest={190}>{device?.name ?? 'No device'}</Label>
           <Scale
             expand
             fill
