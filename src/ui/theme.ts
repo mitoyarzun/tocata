@@ -1,9 +1,12 @@
 // The look of Tocata: night blue, cream and orange, the colors of its icon.
 // It is a gtkrc text, the style language of GTK 2. engine "" turns off the
 // image engine of the Maemo themes, and a thickness of 0 removes the 3D edges.
-// Each style repeats it, because a style does not copy it from its parent. The
-// Buttons have no hover colour: on a touch screen the pointer stays where the
-// finger was. The Hildon classes are named, because the Maemo themes have rules for them.
+// Each style repeats it, because a style does not copy it from its parent.
+//
+// Buttons have no hover color: on a touch screen the pointer stays where the
+// finger was. The banner is white, like the frame that the window manager draws
+// around it. The Hildon classes are named, because the Maemo themes have rules
+// for them.
 const NIGHT = '#141b29';
 const PANEL = '#1c2638';
 const KEY = '#2a3850';
@@ -83,6 +86,7 @@ style "tocata-on" = "tocata" {
 
 style "tocata-list" = "tocata" {
   engine "" { }
+  base[NORMAL] = "${NIGHT}"
   base[ACTIVE] = "${ORANGE}"
   text[ACTIVE] = "${NIGHT}"
   GtkTreeView::vertical-separator = 10
@@ -109,9 +113,15 @@ style "tocata-scrollbar" = "tocata" {
   bg[ACTIVE] = "${PANEL}"
 }
 
+style "tocata-banner" = "tocata" {
+  engine "" { }
+  bg[NORMAL] = "#ffffff"
+  fg[NORMAL] = "${NIGHT}"
+}
+
 class "GtkWidget" style "tocata"
 class "HildonWindow" style "tocata"
-class "HildonBanner" style "tocata"
+widget_class "*HildonBanner*" style "tocata-banner"
 class "GtkButton" style "tocata-button"
 widget_class "*GtkButton*" style "tocata-button"
 widget "*tocata-off*" style "tocata-off"

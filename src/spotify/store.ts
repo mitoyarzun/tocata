@@ -261,7 +261,8 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     async transfer(device: Device) {
       const { id } = device;
       if (id === null) return;
-      if (await run(null, () => api.transfer(id), 'Playing on ' + device.name)) openView('now');
+      // No banner: Now playing shows the device, and a banner covers the Devices tab.
+      if (await run(null, () => api.transfer(id))) openView('now');
     },
     async play(track: Track) {
       if (await run(null, () => api.playTrack(track.uri))) openView('now');

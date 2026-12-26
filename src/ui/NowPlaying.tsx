@@ -5,7 +5,7 @@ import { Key } from './Key.js';
 import { COVER_SIZE, clock, positionAt } from '../spotify/model.js';
 import { SEEK_STEP_MS, type State, type Store } from '../spotify/store.js';
 import type { Playback, Track } from '../spotify/types.js';
-import { escape } from './text.js';
+import { escape, titleLines } from './text.js';
 
 /** The width of the text beside the cover: 364 pixels are free on the N810. A GTK label needs it to wrap. */
 const TEXT_WIDTH = 360;
@@ -28,11 +28,23 @@ function Position({ playback, running }: { playback: Playback; running: boolean 
 }
 
 const About = memo(function About({ track }: { track: Track }) {
+  // At most two lines of title and one of the rest: more would cover the controls.
   return (
     <Box vertical spacing={4}>
-      <Label useMarkup wrap xalign={0} widthRequest={TEXT_WIDTH}>{`<span size="x-large" weight="bold">${escape(track.title)}</span>`}</Label>
-      <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>{track.by}</Label>
-      {track.album !== '' && <Label useMarkup wrap xalign={0} widthRequest={TEXT_WIDTH}>{`<small>${escape(track.album)}</small>`}</Label>}
+      <Box vertical>
+        {titleLines(track.title).map(
+          (line, i) =>
+            line !== '' && (
+              <Label key={i} useMarkup ellipsize="end" xalign={0} widthRequest={TEXT_WIDTH}>
+                {`<span size="x-large" weight="bold">${escape(line)}</span>`}
+              </Label>
+            ),
+        )}
+      </Box>
+      <Label ellipsize="end" xalign={0} widthRequest={TEXT_WIDTH}>{track.by}</Label>
+      {track.album !== '' && (
+        <Label useMarkup ellipsize="end" xalign={0} widthRequest={TEXT_WIDTH}>{`<small>${escape(track.album)}</small>`}</Label>
+      )}
     </Box>
   );
 });
@@ -67,7 +79,7 @@ export function NowPlaying({ state, store, visible, running }: { state: State; s
           </Box>
         )}
         {state.problem !== null && <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>{state.problem}</Label>}
-        {track?.kind === 'episode' && (
+        {track?.kind === 'episode' && state.problem === null && (
           <Box spacing={6}>
             <Key height={44} disabled={!can('seeking')} onClick={() => store.seekBy(-SEEK_STEP_MS)}>
               Back 15 s
