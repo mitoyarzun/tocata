@@ -35,3 +35,6 @@ npm run sign-in -- --host <tablet address>   # with Tocata closed on the tablet
 Sign-in, development and measurements: [docs/notes.md](docs/notes.md).
 
 Not affiliated with Spotify or Nokia.
+
+MIT licensed. The Spotify logo is a trademark of Spotify and is not covered by
+this license.
