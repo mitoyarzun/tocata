@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { openUrl } from 'maemo:app';
-import { Box, Button, Image, Label, Scale } from '@maemo-react/widgets';
+import { Box, Image, Label, Scale } from '@maemo-react/widgets';
+import { Key } from './Key.js';
 import { COVER_SIZE, clock, positionAt } from '../spotify/model.js';
 import { SEEK_STEP_MS, type State, type Store } from '../spotify/store.js';
 import type { Playback, Track } from '../spotify/types.js';
@@ -29,7 +30,7 @@ function Position({ playback, running }: { playback: Playback; running: boolean 
 const About = memo(function About({ track }: { track: Track }) {
   return (
     <Box vertical spacing={4}>
-      <Label useMarkup wrap xalign={0} widthRequest={TEXT_WIDTH}>{`<big><b>${escape(track.title)}</b></big>`}</Label>
+      <Label useMarkup wrap xalign={0} widthRequest={TEXT_WIDTH}>{`<span size="x-large" weight="bold">${escape(track.title)}</span>`}</Label>
       <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>{track.by}</Label>
       {track.album !== '' && <Label useMarkup wrap xalign={0} widthRequest={TEXT_WIDTH}>{`<small>${escape(track.album)}</small>`}</Label>}
     </Box>
@@ -59,33 +60,33 @@ export function NowPlaying({ state, store, visible, running }: { state: State; s
           <Box spacing={6}>
             <Position playback={p} running={running && visible} />
             {link !== null && (
-              <Button heightRequest={44} widthRequest={190} onClick={() => openUrl(link)}>
+              <Key height={44} width={190} onClick={() => openUrl(link)}>
                 OPEN SPOTIFY
-              </Button>
+              </Key>
             )}
           </Box>
         )}
         {state.problem !== null && <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>{state.problem}</Label>}
         {track?.kind === 'episode' && (
           <Box spacing={6}>
-            <Button expand fill heightRequest={44} sensitive={can('seeking')} onClick={() => store.seekBy(-SEEK_STEP_MS)}>
+            <Key height={44} disabled={!can('seeking')} onClick={() => store.seekBy(-SEEK_STEP_MS)}>
               Back 15 s
-            </Button>
-            <Button expand fill heightRequest={44} sensitive={can('seeking')} onClick={() => store.seekBy(SEEK_STEP_MS)}>
+            </Key>
+            <Key height={44} disabled={!can('seeking')} onClick={() => store.seekBy(SEEK_STEP_MS)}>
               Forward 15 s
-            </Button>
+            </Key>
           </Box>
         )}
         <Box spacing={6}>
-          <Button expand fill heightRequest={60} sensitive={can('skipping_prev')} onClick={store.previous}>
+          <Key height={60} disabled={!can('skipping_prev')} onClick={store.previous}>
             Previous
-          </Button>
-          <Button expand fill heightRequest={60} sensitive={canToggle} onClick={store.playPause}>
+          </Key>
+          <Key height={60} disabled={!canToggle} onClick={store.playPause}>
             {p?.playing ? 'Pause' : 'Play'}
-          </Button>
-          <Button expand fill heightRequest={60} sensitive={can('skipping_next')} onClick={store.next}>
+          </Key>
+          <Key height={60} disabled={!can('skipping_next')} onClick={store.next}>
             Next
-          </Button>
+          </Key>
         </Box>
         <Box spacing={8}>
           <Label xalign={0} ellipsize="end" widthRequest={190}>{device?.name ?? 'No device'}</Label>

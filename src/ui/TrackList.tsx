@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { openUrl } from 'maemo:app';
-import { Box, Button, Label, List, type ListColumn } from '@maemo-react/widgets';
+import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
+import { Key } from './Key.js';
 import type { Track } from '../spotify/types.js';
 
 const COLUMNS: ListColumn[] = [{ field: 'title', expand: true }, { field: 'by' }];
 /** Longer text is cut in the list. The line under the list shows all of it. */
-const TITLE_CHARS = 38;
-const BY_CHARS = 26;
+const TITLE_CHARS = 32;
+const BY_CHARS = 20;
 
 const cut = (text: string, max: number) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 
@@ -32,14 +33,14 @@ export function TrackList({ tracks, selected, onSelect, children }: {
         onSelect={onSelect}
         data={tracks.map((t, i) => ({ key: keyOf(t, i), title: cut(t.title, TITLE_CHARS), by: cut(t.by, BY_CHARS) }))}
       />
-      <Label wrap xalign={0} widthRequest={680}>
+      <Label wrap xalign={0} widthRequest={650}>
         {track ? track.title + '\n' + [track.by, track.album].filter((s) => s !== '').join('\n') : 'Tap a track to see all of its details.'}
       </Label>
       <Box spacing={6}>
         {children}
-        <Button expand fill heightRequest={48} sensitive={link !== null} onClick={() => link !== null && openUrl(link)}>
+        <Key disabled={link === null} onClick={() => link !== null && openUrl(link)}>
           OPEN SPOTIFY
-        </Button>
+        </Key>
       </Box>
     </Box>
   );

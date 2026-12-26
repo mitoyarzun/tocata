@@ -7,7 +7,9 @@ through [maemo-react](https://github.com/mitoyarzun/maemo-react).
 
 ![Now playing, with invented music](docs/now-playing-demo.png)
 
-The picture shows `--demo` in the desktop host: the music, the devices and the
+![Search, with invented music](docs/search-demo.png)
+
+The pictures show `--demo` in the desktop host: the music, the devices and the
 cover are invented.
 
 - The music plays on your other devices. In this version no sound comes from
@@ -21,7 +23,7 @@ cover are invented.
 ## Set up
 
 You need Node 22, a checkout of maemo-react in `../maemo-react`, and
-`maemo-react-runtime` 0.5.1 on the tablet.
+`maemo-react-runtime` 0.6.0 on the tablet.
 
 1. In the [Spotify dashboard](https://developer.spotify.com/dashboard), make
    an app with the Web API and the redirect address
@@ -67,7 +69,8 @@ npm run build
 `account` or `signed-out`.
 
 `src/spotify` has the logic without React or GTK: the session, the API client,
-the store and the parsers. `src/ui` has the screens. `src/demo.ts` imitates
+the store and the parsers. `src/ui` has the screens; `theme.ts` is the look, in
+the style language of GTK 2. `src/demo.ts` imitates
 the Web API for `--demo`.
 
 The Web API cannot push changes, so Tocata asks every 10 seconds while music

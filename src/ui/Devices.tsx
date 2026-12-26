@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Box, Button, Label, List, type ListColumn } from '@maemo-react/widgets';
+import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
+import { Key } from './Key.js';
 import type { State, Store } from '../spotify/store.js';
 import type { Device } from '../spotify/types.js';
 
@@ -29,12 +30,12 @@ export function Devices({ devices, store }: { devices: State['devices']; store: 
         </Label>
       )}
       <Box spacing={6}>
-        <Button expand fill heightRequest={52} sensitive={device !== null && usable(device)} onClick={() => device && store.transfer(device)}>
+        <Key height={52} disabled={!(device !== null && usable(device))} onClick={() => device && store.transfer(device)}>
           Play here
-        </Button>
-        <Button expand fill heightRequest={52} sensitive={!devices.busy} onClick={store.loadDevices}>
+        </Key>
+        <Key height={52} disabled={devices.busy} onClick={store.loadDevices}>
           Refresh
-        </Button>
+        </Key>
       </Box>
     </Box>
   );

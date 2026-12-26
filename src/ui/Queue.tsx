@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Box, Button, Label } from '@maemo-react/widgets';
+import { Box, Label } from '@maemo-react/widgets';
+import { Key } from './Key.js';
 import type { State, Store } from '../spotify/store.js';
 import { TrackList } from './TrackList.js';
 
 export function Queue({ queue, store }: { queue: State['queue']; store: Store }) {
   const [selected, setSelected] = useState<string | null>(null);
   const refresh = (
-    <Button expand fill heightRequest={48} sensitive={!queue.busy} onClick={store.loadQueue}>
+    <Key disabled={queue.busy} onClick={store.loadQueue}>
       Refresh
-    </Button>
+    </Key>
   );
   if (queue.items && queue.items.length > 0 && queue.error === null) {
     return (

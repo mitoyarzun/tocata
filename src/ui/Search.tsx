@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Box, Button, Entry, Label } from '@maemo-react/widgets';
+import { Box, Entry, Label } from '@maemo-react/widgets';
+import { Key } from './Key.js';
 import type { State, Store } from '../spotify/store.js';
 import { TrackList, trackAt } from './TrackList.js';
 
@@ -16,21 +17,21 @@ export function Search({ search, store }: { search: State['search']; store: Stor
     <Box vertical spacing={6} expand fill>
       <Box spacing={6}>
         <Entry expand fill heightRequest={44} value={text} onChangeText={setText} onActivate={go} />
-        <Button widthRequest={140} sensitive={text.trim() !== '' && !search.busy} onClick={go}>
+        <Key width={140} disabled={!(text.trim() !== '' && !search.busy)} onClick={go}>
           Search
-        </Button>
+        </Key>
       </Box>
       {tracks.length > 0 ? (
         <TrackList tracks={tracks} selected={selected} onSelect={setSelected}>
-          <Button expand fill heightRequest={48} sensitive={track !== null} onClick={() => track && store.play(track)}>
+          <Key disabled={track === null} onClick={() => track && store.play(track)}>
             Play
-          </Button>
-          <Button expand fill heightRequest={48} sensitive={track !== null} onClick={() => track && store.addToQueue(track)}>
+          </Key>
+          <Key disabled={track === null} onClick={() => track && store.addToQueue(track)}>
             Add to queue
-          </Button>
-          <Button expand fill heightRequest={48} sensitive={search.more} onClick={store.searchMore}>
+          </Key>
+          <Key disabled={!search.more} onClick={store.searchMore}>
             More results
-          </Button>
+          </Key>
         </TrackList>
       ) : (
         <Label expand fill>

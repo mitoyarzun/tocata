@@ -1,7 +1,8 @@
-import { args } from 'maemo:app';
+import { addStyle, args } from 'maemo:app';
 import { banner, render } from '@maemo-react/core';
 import { App } from './App.js';
 import { demoFetch, demoStorage } from './demo.js';
+import { THEME } from './ui/theme.js';
 import { createApi } from './spotify/api.js';
 import { createSession } from './spotify/session.js';
 import { createStore, type View } from './spotify/store.js';
@@ -23,4 +24,5 @@ if (view === 'signed-out') store.disconnect();
 else if (view) store.openView(view as View);
 if (view === 'search') void store.search('demo');
 
+addStyle(THEME);
 render(<App store={store} title={demo ? 'Tocata (demo)' : 'Tocata'} />);
