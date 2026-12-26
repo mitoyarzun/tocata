@@ -49,10 +49,10 @@ Spotify ends each sign-in after 180 days. Then run step 3 again.
 
 With `--demo`, on a real N810 at 400 MHz, on 2026-12-26:
 
-- From start to the first cover: 2.38 to 2.40 s with version 0.2.1 (3 runs, the
-  files already in the memory cache). An earlier session measured 3.58 to 3.89 s
-  with 0.2.0, and we do not know the cause of the difference.
-- Peak memory (VmHWM): 9,172 kB after the start, and 12,060 to 12,160 kB after
+- From start to the first cover: 2.36 and 2.39 s with version 0.2.2, and 3.05 s
+  for the first start after the install. An earlier session measured 3.58 to
+  3.89 s with 0.2.0, and we do not know the full cause of the difference.
+- Peak memory (VmHWM): 9.2 MB after the start (0.2.2), and 12.1 to 12.2 MB after
   several screens (0.2.1).
 - From a tap on a tab to the complete screen: 391 to 949 ms (0.2.0).
 - From a tap on Next to the new title: 1,120 to 1,285 ms (0.2.1, 5 taps).
