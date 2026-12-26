@@ -11,6 +11,8 @@ const NIGHT = '#141b29';
 const PANEL = '#1c2638';
 const KEY = '#2a3850';
 const KEY_LIT = '#364866';
+/** The lines between the rows of a list. */
+export const LINE = '#46587a';
 const CREAM = '#f3e9d2';
 const FADED = '#7f8aa0';
 const ORANGE = '#e8823a';

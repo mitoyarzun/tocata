@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
 import { Key } from './Key.js';
+import { LINE } from './theme.js';
 import type { State, Store } from '../spotify/store.js';
 import type { Device } from '../spotify/types.js';
 
@@ -20,6 +21,7 @@ export function Devices({ devices, store }: { devices: State['devices']; store: 
           expand
           fill
           columns={COLUMNS}
+          rowLines={LINE}
           selected={selected}
           onSelect={setSelected}
           data={items.map((d, i) => ({ key: keyOf(d, i), name: d.name, type: d.type, state: d.active ? 'Active' : usable(d) ? '' : 'Not available' }))}

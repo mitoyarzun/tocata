@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { openUrl } from 'maemo:app';
 import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
 import { Key } from './Key.js';
+import { LINE } from './theme.js';
 import type { Track } from '../spotify/types.js';
 
 const COLUMNS: ListColumn[] = [{ field: 'title', expand: true }, { field: 'by' }];
@@ -29,6 +30,7 @@ export function TrackList({ tracks, selected, onSelect, children }: {
         expand
         fill
         columns={COLUMNS}
+        rowLines={LINE}
         selected={selected}
         onSelect={onSelect}
         data={tracks.map((t, i) => ({ key: keyOf(t, i), title: cut(t.title, TITLE_CHARS), by: cut(t.by, BY_CHARS) }))}
