@@ -1,8 +1,9 @@
-import { Box, Button, Image } from '@maemo-react/widgets';
+import { Box, Button, Image, Label } from '@maemo-react/widgets';
 import type { View } from '../spotify/store.js';
+import { ICONS } from '../assets/icons.js';
 import { SPOTIFY_LOGO } from '../assets/logo.js';
 
-const TABS: [View, string][] = [
+const TABS: [View & keyof typeof ICONS, string][] = [
   ['now', 'Now playing'],
   ['search', 'Search'],
   ['queue', 'Queue'],
@@ -27,7 +28,12 @@ export function Header({ view, onOpen }: { view: View; onOpen: (view: View) => v
           heightRequest={48}
           onClick={() => onOpen(key)}
         >
-          {title}
+          <Box spacing={8}>
+            <Box expand fill />
+            <Image data={ICONS[key][view === key ? 'on' : 'off']} width={24} height={24} />
+            <Label>{title}</Label>
+            <Box expand fill />
+          </Box>
         </Button>
       ))}
       <Image data={SPOTIFY_LOGO} width={128} height={48} />
