@@ -45,6 +45,17 @@ You need Node 22, a checkout of maemo-react in `../maemo-react`, and
 
 Spotify ends each sign-in after 180 days. Then run step 3 again.
 
+## Measured on the N810
+
+Version 0.2.0 with `--demo`, on a real N810 on 2026-12-26:
+
+- From start to the first cover: 3.58, 3.84 and 3.89 s.
+- Peak memory: 9,156 kB (VmHWM, the same in 3 runs).
+- From a tap on a tab to the complete screen: 391 to 949 ms. The taps were
+  simulated, and Devices and Queue include the 150 ms network delay of the demo.
+
+Not measured yet: the real Spotify service, and taps with a finger.
+
 ## Where the sign-in is
 
 The browser of the N810 cannot show the sign-in page of today, so the computer
