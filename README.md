@@ -10,6 +10,9 @@
 - **No browser.** React runs in QuickJS and draws native GTK 2 widgets, through
   [maemo-react](https://github.com/mitoyarzun/maemo-react).
 - **No relay server.** The tablet calls the Spotify Web API itself, over HTTPS.
+  The N810's own TLS is too old for that, so
+  [n810-modern](https://github.com/mitoyarzun/n810-modern) brings OpenSSL 3.5
+  and curl.
 - **Small.** On a 400 MHz ARM with 128 MB of RAM, it starts in about 2.4 s and
   peaks at 9 to 12 MB ([how we measured](docs/notes.md#measured-on-the-n810)).
 
@@ -18,8 +21,9 @@ N810. So far it has run only with demo data on the tablet.
 
 ## Try it
 
-You need Node 22, Spotify Premium, maemo-react in `../maemo-react`, and its
-runtime 0.8.0 on the tablet. In the [Spotify dashboard](https://developer.spotify.com/dashboard),
+On the tablet you need `n810-modern-tls` and `n810-modern-ssh`, then the
+maemo-react runtime 0.8.0. On your computer: Node 22 and maemo-react in
+`../maemo-react`. You also need Spotify Premium. In the [Spotify dashboard](https://developer.spotify.com/dashboard),
 make a Web API app with the redirect address `http://127.0.0.1:8000/callback`.
 
 ```sh
