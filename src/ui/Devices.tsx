@@ -1,11 +1,26 @@
 import { useState } from 'react';
 import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
 import { Key } from './Key.js';
+import { ICONS } from '../assets/icons.js';
 import { LINE } from './theme.js';
 import type { State, Store } from '../spotify/store.js';
 import type { Device } from '../spotify/types.js';
 
-const COLUMNS: ListColumn[] = [{ field: 'name', expand: true }, { field: 'type' }, { field: 'state' }];
+const COLUMNS: ListColumn[] = [{ field: 'name', expand: true }, { field: 'icon', kind: 'image' }, { field: 'type' }, { field: 'state' }];
+
+/** The device types of Spotify, in lower case. The list is not complete in its documentation. */
+const TYPE_ICONS: Record<string, keyof typeof ICONS> = {
+  computer: 'computer',
+  smartphone: 'phone',
+  tablet: 'tablet',
+  tv: 'tv',
+  stb: 'tv',
+  castvideo: 'tv',
+  automobile: 'car',
+};
+
+/** The other types, such as Speaker, AVR and CastAudio, play sound: they get the speaker. */
+const iconOf = (d: Device) => ICONS[TYPE_ICONS[d.type.toLowerCase()] ?? 'devices'];
 
 const usable = (d: Device) => d.id !== null && !d.restricted;
 
@@ -24,7 +39,13 @@ export function Devices({ devices, store }: { devices: State['devices']; store: 
           rowLines={LINE}
           selected={selected}
           onSelect={setSelected}
-          data={items.map((d, i) => ({ key: keyOf(d, i), name: d.name, type: d.type, state: d.active ? 'Active' : usable(d) ? '' : 'Not available' }))}
+          data={items.map((d, i) => ({
+            key: keyOf(d, i),
+            name: d.name,
+            icon: iconOf(d)[d === device ? 'on' : 'off'],
+            type: d.type,
+            state: d.active ? 'Active' : usable(d) ? '' : 'Not available',
+          }))}
         />
       ) : (
         <Label expand fill>

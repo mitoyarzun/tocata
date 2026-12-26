@@ -23,7 +23,7 @@ cover are invented.
 ## Set up
 
 You need Node 22, a checkout of maemo-react in `../maemo-react`, and
-`maemo-react-runtime` 0.7.0 on the tablet.
+`maemo-react-runtime` 0.8.0 on the tablet.
 
 1. In the [Spotify dashboard](https://developer.spotify.com/dashboard), make
    an app with the Web API and the redirect address
