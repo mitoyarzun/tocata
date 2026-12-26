@@ -27,6 +27,10 @@ the computer. On the tablet it is in
 `/home/user/.maemo-react/tocata/localStorage.json` with mode 0600. The file is
 not encrypted. **Spotify account > Disconnect Spotify** deletes it.
 
+The sign-in command asks for the client ID of your Spotify app. There is no
+client secret. Add your account to the users of the app in the dashboard.
+Spotify ends each sign-in after 180 days; then run the command again.
+
 Do not commit your client ID or a token.
 
 ## Develop
