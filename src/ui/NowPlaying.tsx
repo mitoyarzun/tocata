@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { openUrl } from 'maemo:app';
 import { Box, Image, Label, Scale } from '@maemo-react/widgets';
+import { deviceIcon } from './deviceIcon.js';
 import { Key } from './Key.js';
 import { COVER_SIZE, clock, positionAt } from '../spotify/model.js';
 import { SEEK_STEP_MS, type State, type Store } from '../spotify/store.js';
@@ -101,7 +102,8 @@ export function NowPlaying({ state, store, visible, running }: { state: State; s
           </Key>
         </Box>
         <Box spacing={8}>
-          <Label xalign={0} ellipsize="end" widthRequest={190}>{device?.name ?? 'No device'}</Label>
+          {device !== null && <Image data={deviceIcon(device.type).off} width={24} height={24} />}
+          <Label xalign={0} ellipsize="end" widthRequest={device ? 158 : 190}>{device?.name ?? 'No device'}</Label>
           <Scale
             expand
             fill
