@@ -27,9 +27,23 @@ It is the same image file, scaled up, so nothing is downloaded again.
 ## Where the sign-in is
 
 The browser of the N810 cannot show the sign-in page of today, so the computer
-does the OAuth flow with PKCE. It sends the refresh token to the tablet
-through SSH, on the standard input. The token is not printed and not saved on
-the computer. On the tablet it is in
+does the OAuth flow with PKCE, and then gives the refresh token to the tablet.
+The token is not printed and not saved on the computer. There are two ways:
+
+- **With a code.** The command shows 22 letters: its address in your network, a
+  random secret of 58 bits and a check letter. Tocata connects to that address with TLS
+  1.2 (ECDHE-PSK-CHACHA20-POLY1305). The secret takes the place of a
+  certificate: a computer that does not know it cannot read the token or
+  imitate one of the two sides. The code works once, for 10 minutes, and ends
+  after 5 wrong tries. Do not show it to others while the command waits: a
+  person on your network who types it first gets the control of your Spotify
+  player. The command listens
+  on port 8001 only during that time.
+- **With SSH**, on the standard input: `node tools/sign-in.mjs --host <tablet
+  address>`, with Tocata closed. This needs `n810-modern-ssh` and your key on
+  the tablet.
+
+On the tablet the token is in
 `/home/user/.maemo-react/tocata/localStorage.json` with mode 0600. The file is
 not encrypted. **Spotify account > Disconnect Spotify** deletes it.
 
@@ -41,7 +55,7 @@ Do not commit your client ID or a token.
 
 ## Develop
 
-The build needs maemo-react with runtime 0.10.0 in `../maemo-react`. Then
+The build needs maemo-react with runtime 0.11.0 in `../maemo-react`. Then
 `npm install`, and `npm run deploy -- --host <tablet address>` to install your
 build on the tablet.
 

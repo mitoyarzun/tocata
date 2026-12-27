@@ -55,7 +55,7 @@ export function App({ store, title }: { store: Store; title: string }) {
         </Box>
       ) : (
         <Box vertical borderWidth={16}>
-          <SignedOut message={state.signInMessage} />
+          <SignedOut message={state.signInMessage} busy={state.connecting} onConnect={store.connect} />
         </Box>
       )}
     </Window>

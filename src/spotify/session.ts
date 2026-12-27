@@ -33,6 +33,8 @@ export interface SessionStore {
   endsAt(): number | null;
   /** A valid access token. Give the token that Spotify refused to renew it. */
   token(refused?: string): Promise<string>;
+  /** Take a new sign-in, as tools/sign-in.mjs makes it. Returns false when the text is not one. */
+  accept(text: string): boolean;
   /** Delete everything that the application stored. */
   clear(): void;
 }
@@ -102,6 +104,13 @@ export function createSession({ fetch, storage, now }: SessionDeps): SessionStor
     signedIn: () => session !== null,
     endsAt: () => (session && session.authorizedAt > 0 ? session.authorizedAt + SIGNIN_DAYS * DAY_MS : null),
     clear,
+    accept(text) {
+      const next = readSession(text);
+      if (next === null) return false;
+      session = next;
+      storage.setItem(SESSION_KEY, JSON.stringify(next));
+      return true;
+    },
     async token(refused) {
       if (session === null) throw new SpotifyError('signin', 'Sign in from your computer');
       if (session.accessToken !== null && session.accessToken !== refused && now() < session.expiresAt - EARLY_MS) return session.accessToken;

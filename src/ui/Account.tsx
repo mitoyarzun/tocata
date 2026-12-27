@@ -1,4 +1,5 @@
-import { Box, Label } from '@maemo-react/widgets';
+import { useState } from 'react';
+import { Box, Entry, Label } from '@maemo-react/widgets';
 import { Key } from './Key.js';
 import type { Store } from '../spotify/store.js';
 
@@ -27,14 +28,23 @@ export function Account({ store, onDisconnect }: { store: Store; onDisconnect: (
   );
 }
 
-export function SignedOut({ message }: { message: string | null }) {
+export function SignedOut({ message, busy, onConnect }: { message: string | null; busy: boolean; onConnect: (code: string) => void }) {
+  const [code, setCode] = useState('');
+  const ready = code.trim() !== '' && !busy;
   return (
-    <Box vertical spacing={16} expand fill>
+    <Box vertical spacing={12} expand fill>
       <Label useMarkup xalign={0}>{'<big><b>Tocata, a music remote for the Nokia N810</b></big>'}</Label>
-      {message !== null && <Label wrap xalign={0} widthRequest={650}>{message}</Label>}
       <Label wrap xalign={0} widthRequest={650}>
-        {'To connect your Spotify account:\n1. Close Tocata.\n2. On your computer, open the tocata folder and run:\n    npm run sign-in -- --host <address of this tablet>\n3. Open Tocata again.'}
+        {'To connect your Spotify account, open the tocata folder on your computer and run:\n    node tools/sign-in.mjs\nThen type the code that it shows:'}
       </Label>
+      <Box spacing={6}>
+        <Entry expand fill heightRequest={52} value={code} onChangeText={setCode} onActivate={() => ready && onConnect(code)} />
+        <Key height={52} width={160} disabled={!ready} onClick={() => onConnect(code)}>
+          Connect
+        </Key>
+      </Box>
+      <Label wrap xalign={0} widthRequest={650}>{busy ? 'Asking the computer...' : (message ?? '')}</Label>
+      <Box vertical expand fill />
       <Label wrap xalign={0} widthRequest={650}>{NOTICE}</Label>
     </Box>
   );

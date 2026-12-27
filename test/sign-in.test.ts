@@ -75,9 +75,11 @@ test.skipIf(process.platform !== 'linux')('the tablet script stops when Tocata r
 });
 
 test('arguments reach ssh only when they are safe', () => {
-  expect(parseArgs(['--host', '192.168.0.5'])).toEqual({ host: '192.168.0.5', port: null, user: 'user' });
+  expect(parseArgs(['--host', '192.168.0.5'])).toEqual({ host: '192.168.0.5', port: null, user: 'user', address: '' });
+  expect(parseArgs([]).host).toBe('');
+  expect(parseArgs(['--address', '10.0.0.2']).address).toBe('10.0.0.2');
   expect(parseArgs(['--host', 'a', '--port', '22']).port).toBe(22);
-  for (const bad of [[], ['--host', '-oProxyCommand=x'], ['--host', 'a b'], ['--host', 'a', '--port', '0'], ['--host', 'a', '--user', '-x'], ['--nope', '1']]) {
+  for (const bad of [['--address', 'x'], ['--host', '-oProxyCommand=x'], ['--host', 'a b'], ['--host', 'a', '--port', '0'], ['--host', 'a', '--user', '-x'], ['--nope', '1']]) {
     expect(() => parseArgs(bad)).toThrow();
   }
 });

@@ -34,6 +34,8 @@ export interface State {
   signedIn: boolean;
   /** Why the user must sign in again, or null. */
   signInMessage: string | null;
+  /** The tablet gets the sign-in from the computer now. */
+  connecting: boolean;
   view: View;
   /** undefined before the first answer; null when nothing plays. */
   playback: Playback | null | undefined;
@@ -52,6 +54,8 @@ export interface StoreDeps {
   clearTimeout: (id: number) => void;
   /** Show a short message on the screen. */
   banner: (text: string) => void;
+  /** Get the sign-in from the computer that shows this code. */
+  pair: (code: string) => Promise<string>;
 }
 
 const empty = <T>(): Remote<T> => ({ items: null, busy: false, error: null });
@@ -59,6 +63,7 @@ const empty = <T>(): Remote<T> => ({ items: null, busy: false, error: null });
 const initial = (signedIn: boolean, signInMessage: string | null = null): State => ({
   signedIn,
   signInMessage,
+  connecting: false,
   view: 'now',
   playback: undefined,
   problem: null,
@@ -69,7 +74,7 @@ const initial = (signedIn: boolean, signInMessage: string | null = null): State 
 
 export type Store = ReturnType<typeof createStore>;
 
-export function createStore({ api, session, now, setTimeout, clearTimeout, banner }: StoreDeps) {
+export function createStore({ api, session, now, setTimeout, clearTimeout, banner, pair }: StoreDeps) {
   let state = initial(session.signedIn());
   let topmost = true;
   let timer: number | null = null;
@@ -277,6 +282,19 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     async searchMore() {
       const { query, items, busy, more } = state.search;
       if (more && !busy) await searchPage(query, items ?? []);
+    },
+    /** Sign in with the code that the computer shows. */
+    async connect(code: string) {
+      if (state.signedIn || state.connecting) return;
+      set({ connecting: true, signInMessage: null });
+      let problem: string | null = null;
+      try {
+        if (!session.accept(await pair(code))) problem = 'The computer sent something else. Run the command again.';
+      } catch (e) {
+        problem = e instanceof Error ? e.message : 'Something went wrong';
+      }
+      set(initial(problem === null, problem));
+      if (problem === null) schedule(0);
     },
     /** Delete the sign-in and everything else that the application stored. */
     disconnect() {

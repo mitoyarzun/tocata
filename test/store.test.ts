@@ -17,10 +17,11 @@ function setup(signedIn = true) {
     search: vi.fn(async (_q: string, offset = 0): Promise<Track[]> => Array.from({ length: 10 }, (_, i) => track(offset + i))),
     resume: ok(), playTrack: ok(), pause: ok(), next: ok(), previous: ok(), seek: ok(), volume: ok(), addToQueue: ok(), transfer: ok(),
   };
-  const session = { signedIn: () => signedIn, endsAt: () => null, token: async () => 't', clear: vi.fn() };
+  const pair = vi.fn(async (_code: string) => 'session');
+  const session = { signedIn: () => signedIn, accept: vi.fn((text: string) => text === 'session'), endsAt: () => null, token: async () => 't', clear: vi.fn() };
   const banner = vi.fn();
-  const store = createStore({ ...time, api: api as unknown as Api, session, banner });
-  return { time, api, session, banner, store, get: store.getState, setPlayback: (p: Playback | null) => (current = p) };
+  const store = createStore({ ...time, api: api as unknown as Api, session, banner, pair });
+  return { time, api, session, banner, pair, store, get: store.getState, setPlayback: (p: Playback | null) => (current = p) };
 }
 
 test('without a sign-in there is no request', async () => {
@@ -217,4 +218,29 @@ test('after a skip it asks early, and once more when Spotify still gives the old
   await time.advance(1500);
   expect(api.playback).toHaveBeenCalledTimes(5);
   expect(time.waiting()).toEqual([10_000]);
+});
+
+test('connect: the code gives the session, and the first request starts at once', async () => {
+  const { store, api, time, pair, get } = setup(false);
+  const done = store.connect('code');
+  void store.connect('again');
+  expect(get().connecting).toBe(true);
+  await done;
+  expect(pair).toHaveBeenCalledTimes(1);
+  expect(get()).toMatchObject({ signedIn: true, connecting: false, signInMessage: null });
+  await time.advance(0);
+  expect(api.playback).toHaveBeenCalledTimes(1);
+});
+
+test('connect: a failure shows why, and the user can try again', async () => {
+  const { store, api, pair, get } = setup(false);
+  pair.mockRejectedValueOnce(new Error('No answer'));
+  await store.connect('code');
+  expect(get()).toMatchObject({ signedIn: false, connecting: false, signInMessage: 'No answer' });
+  pair.mockResolvedValueOnce('something else');
+  await store.connect('code');
+  expect(get().signInMessage).toContain('something else');
+  await store.connect('code');
+  expect(get().signedIn).toBe(true);
+  expect(api.playback).not.toHaveBeenCalled();
 });

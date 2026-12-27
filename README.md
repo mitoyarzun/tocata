@@ -24,16 +24,17 @@ N810. It works on a real N810 with a real Spotify account.
 You need Spotify Premium, and Node 22 on your computer.
 
 1. On the N810, [add the address](https://github.com/mitoyarzun/n810-modern#install)
-   `http://maemo.72.cl` to the Application manager. Install `tocata` and
-   `n810-modern-ssh`, and [set up the SSH key](https://github.com/mitoyarzun/n810-modern/blob/main/INSTALL.md#the-ssh-server).
+   `http://maemo.72.cl` to the Application manager. Install `tocata`.
 2. In the [Spotify dashboard](https://developer.spotify.com/dashboard), make a
    Web API app with the redirect address `http://127.0.0.1:8000/callback`.
-3. On your computer, in a copy of this repository, with Tocata closed on the
-   tablet:
+3. On your computer, on the same Wi-Fi as the tablet, in a copy of this
+   repository:
 
 ```sh
-node tools/sign-in.mjs --host <tablet address>
+node tools/sign-in.mjs
 ```
+
+4. Sign in with your browser. Then type the code from the terminal in Tocata.
 
 Sign-in, development and measurements: [docs/notes.md](docs/notes.md).
 

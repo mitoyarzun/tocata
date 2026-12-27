@@ -128,11 +128,12 @@ export const demoFetch = (async (input: string, init?: { method?: string; body?:
   return new Response(result === null ? null : JSON.stringify(result), { status: result === null ? 204 : 200 });
 }) as unknown as typeof fetch;
 
-/** A storage in memory with an invented session that does not end. */
+/** An invented session that does not end. */
+export const DEMO_SESSION = JSON.stringify({ clientId: 'demo', refreshToken: 'demo', accessToken: 'demo', expiresAt: 8.64e15, authorizedAt: Date.now() });
+
+/** A storage in memory with the invented session. */
 export function demoStorage() {
-  const items = new Map([
-    [SESSION_KEY, JSON.stringify({ clientId: 'demo', refreshToken: 'demo', accessToken: 'demo', expiresAt: 8.64e15, authorizedAt: Date.now() })],
-  ]);
+  const items = new Map([[SESSION_KEY, DEMO_SESSION]]);
   return {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => void items.set(key, value),

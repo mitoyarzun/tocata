@@ -81,3 +81,13 @@ test('a renewal that ends after the disconnect does not bring the session back',
 test('the sign-in ends 180 days after it was made', () => {
   expect(setup(saved()).session.endsAt()).toBe(NOW + 180 * 86_400_000);
 });
+
+test('accept takes a new sign-in, and refuses other texts', async () => {
+  const storage = fakeStorage();
+  const { session } = setup(storage, ok({ access_token: 'a2', expires_in: 3600 }));
+  for (const text of ['', 'no', '{}', '{"clientId":"cid"}']) expect(session.accept(text)).toBe(false);
+  expect(session.signedIn()).toBe(false);
+  expect(session.accept(JSON.stringify({ clientId: 'cid', refreshToken: 'r1', accessToken: null, expiresAt: 0, authorizedAt: NOW }))).toBe(true);
+  expect(read(storage)).toMatchObject({ clientId: 'cid', refreshToken: 'r1' });
+  expect(await session.token()).toBe('a2');
+});
