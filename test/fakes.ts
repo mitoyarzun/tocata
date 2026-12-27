@@ -65,7 +65,7 @@ export function fakeFetch(...answers: Answer[]) {
 }
 
 export const track = (n: number, patch: Partial<Track> = {}): Track => ({
-  uri: 'test:track:' + n, kind: 'track', title: 'Track ' + n, by: 'Band', album: 'Album', cover: null, link: null, durationMs: 200_000, ...patch,
+  uri: 'test:track:' + n, kind: 'track', title: 'Track ' + n, by: 'Band', artists: ['Band'], album: 'Album', cover: null, durationMs: 200_000, ...patch,
 });
 
 export const device = (patch: Partial<Device> = {}): Device => ({
@@ -73,5 +73,5 @@ export const device = (patch: Partial<Device> = {}): Device => ({
 });
 
 export const playback = (at: number, patch: Partial<Playback> = {}): Playback => ({
-  track: track(1), playing: true, progressMs: 50_000, at, device: device(), blocked: new Set(), ...patch,
+  track: track(1), playing: true, progressMs: 50_000, at, device: device(), repeat: 'off', blocked: new Set(), ...patch,
 });

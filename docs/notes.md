@@ -78,6 +78,14 @@ The Web API cannot push changes, so Tocata asks every 10 seconds while music
 plays, every 30 seconds when it does not, and never while another window is on
 top. After HTTP 429 it waits as long as Spotify asks.
 
+## Play song and Artist mix
+
+**Play song** plays one song. **Artist mix** plays it and then up to 20 more
+songs of its artist, from the search. It is not Spotify's radio: the Web API has
+no radio, and [new apps cannot get recommendations](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api).
+Both switch off repeat on the device when it would play one song again and
+again. What plays after the last song is a setting of Spotify: Autoplay.
+
 ## The Spotify logo
 
 The logo is a trademark of Spotify AB. It is here because Spotify's design

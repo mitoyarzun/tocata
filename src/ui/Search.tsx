@@ -22,9 +22,12 @@ export function Search({ search, store }: { search: State['search']; store: Stor
         </Key>
       </Box>
       {tracks.length > 0 ? (
-        <TrackList tracks={tracks} selected={selected} onSelect={setSelected}>
+        <TrackList tracks={tracks} selected={selected} onSelect={setSelected} hint="Tap a track, then choose what to play.">
           <Key disabled={track === null} onClick={() => track && store.play(track)}>
-            Play
+            Play song
+          </Key>
+          <Key disabled={track === null} onClick={() => track && store.playMix(track)}>
+            Artist mix
           </Key>
           <Key disabled={track === null} onClick={() => track && store.addToQueue(track)}>
             Add to queue

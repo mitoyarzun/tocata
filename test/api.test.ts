@@ -15,7 +15,8 @@ const done = { status: 204 };
 test('the commands match the Web API reference', async () => {
   const { api, calls } = setup(...Array(10).fill(done));
   await api.resume();
-  await api.playTrack('spotify:track:1');
+  await api.playTracks(['spotify:track:1', 'spotify:track:2']);
+  await api.repeatOff();
   await api.pause();
   await api.next();
   await api.previous();
@@ -25,7 +26,8 @@ test('the commands match the Web API reference', async () => {
   await api.transfer('d1');
   expect(calls.map((c) => [c.method, c.url.replace(API, ''), c.body])).toEqual([
     ['PUT', '/me/player/play', '{}'],
-    ['PUT', '/me/player/play', '{"uris":["spotify:track:1"]}'],
+    ['PUT', '/me/player/play', '{"uris":["spotify:track:1","spotify:track:2"]}'],
+    ['PUT', '/me/player/repeat?state=off', '{}'],
     ['PUT', '/me/player/pause', '{}'],
     ['POST', '/me/player/next', '{}'],
     ['POST', '/me/player/previous', '{}'],

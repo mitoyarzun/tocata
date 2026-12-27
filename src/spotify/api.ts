@@ -30,7 +30,9 @@ export interface Api {
   queue(): Promise<Track[]>;
   search(q: string, offset?: number): Promise<Track[]>;
   resume(): Promise<void>;
-  playTrack(uri: string): Promise<void>;
+  /** Play these tracks and nothing after them. */
+  playTracks(uris: string[]): Promise<void>;
+  repeatOff(): Promise<void>;
   pause(): Promise<void>;
   next(): Promise<void>;
   previous(): Promise<void>;
@@ -131,7 +133,8 @@ export function createApi({ fetch, session, now, setTimeout, clearTimeout }: Api
       return parseTracks((await request('GET', '/search?' + params))?.tracks?.items, SEARCH_PAGE);
     },
     resume: () => command('PUT', '/me/player/play'),
-    playTrack: (uri) => command('PUT', '/me/player/play', { uris: [uri] }),
+    playTracks: (uris) => command('PUT', '/me/player/play', { uris }),
+    repeatOff: () => command('PUT', '/me/player/repeat?state=off'),
     pause: () => command('PUT', '/me/player/pause'),
     next: () => command('POST', '/me/player/next'),
     previous: () => command('POST', '/me/player/previous'),

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { openUrl } from 'maemo:app';
 import { Box, Label, List, type ListColumn } from '@maemo-react/widgets';
-import { Key } from './Key.js';
 import { LINE } from './theme.js';
 import type { Track } from '../spotify/types.js';
 
@@ -15,15 +13,16 @@ const cut = (text: string, max: number) => (text.length > max ? text.slice(0, ma
 /** The place in the list is part of the key: the queue can hold a track twice. */
 const keyOf = (track: Track, i: number) => i + ' ' + track.uri;
 
-export function TrackList({ tracks, selected, onSelect, children }: {
+export function TrackList({ tracks, selected, onSelect, hint, children }: {
   tracks: Track[];
   selected: string | null;
   onSelect: (key: string | null) => void;
+  /** The text under the list when no track is selected. */
+  hint: string;
   /** Buttons for the selected track. */
   children?: ReactNode;
 }) {
   const track = tracks.find((t, i) => keyOf(t, i) === selected) ?? null;
-  const link = track?.link ?? null;
   return (
     <Box vertical spacing={6} expand fill>
       <List
@@ -36,14 +35,9 @@ export function TrackList({ tracks, selected, onSelect, children }: {
         data={tracks.map((t, i) => ({ key: keyOf(t, i), title: cut(t.title, TITLE_CHARS), by: cut(t.by, BY_CHARS) }))}
       />
       <Label wrap xalign={0} widthRequest={650}>
-        {track ? track.title + '\n' + [track.by, track.album].filter((s) => s !== '').join(' · ') : 'Tap a track to see all of its details.\n'}
+        {track ? track.title + '\n' + [track.by, track.album].filter((s) => s !== '').join(' · ') : hint + '\n'}
       </Label>
-      <Box spacing={6}>
-        {children}
-        <Key disabled={link === null} onClick={() => link !== null && openUrl(link)}>
-          OPEN SPOTIFY
-        </Key>
-      </Box>
+      <Box spacing={6}>{children}</Box>
     </Box>
   );
 }

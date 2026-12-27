@@ -218,6 +218,17 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     });
   };
 
+  /**
+   * Play these tracks from the first one. Repeat would play one song again and
+   * again, so it goes off first. The music matters more: an error of repeat is
+   * not shown.
+   */
+  async function start(uris: string[], keepsRepeat: boolean) {
+    const repeat = state.playback?.repeat;
+    if (repeat !== 'off' && !keepsRepeat) await api.repeatOff().catch(() => {});
+    await api.playTracks(uris);
+  }
+
   /** Remove both flags: the guess changes which of the two is permitted. */
   const unblocked = (p: Playback) => new Set([...p.blocked].filter((b) => b !== 'pausing' && b !== 'resuming'));
 
@@ -270,7 +281,25 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
       if (await run(null, () => api.transfer(id))) openView('now');
     },
     async play(track: Track) {
-      if (await run(null, () => api.playTrack(track.uri))) openView('now');
+      if (await run(null, () => start([track.uri], false))) openView('now');
+    },
+    /**
+     * Play this track and then more of its artist. The Web API has no radio and
+     * no recommendations for new apps, so the songs come from the search.
+     */
+    async playMix(track: Track) {
+      const send = async () => {
+        const artist = track.artists[0] ?? '';
+        const query = `artist:"${artist.replaceAll('"', '')}"`;
+        const pages = artist === '' ? [] : await Promise.all([0, SEARCH_PAGE].map((offset) => api.search(query, offset)));
+        // The search also finds similar names. A song can be there twice, as a single and on an album.
+        const songs = [track, ...pages.flat().filter((t) => t.artists.includes(artist))];
+        const titles = songs.map((t) => t.title.toLowerCase());
+        const uris = songs.filter((t, i) => titles.indexOf(titles[i]) === i).map((t) => t.uri);
+        // To repeat the whole mix is fine; to repeat one song is not.
+        await start(uris, uris.length > 1 && state.playback?.repeat === 'context');
+      };
+      if (await run(null, send)) openView('now');
     },
     async addToQueue(track: Track) {
       await run(null, () => api.addToQueue(track.uri), 'Added to the queue');

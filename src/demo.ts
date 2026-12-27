@@ -25,7 +25,6 @@ const TRACKS = [
   artists: [{ name: artist }],
   album: { name: album, images: [{ url: 'https://demo.invalid/cover/' + String(album).length, width: 300, height: 300 }] },
   duration_ms: Number(minutes) * MINUTE,
-  external_urls: { spotify: 'https://open.spotify.com/' },
 }));
 
 const devices = [
@@ -83,17 +82,23 @@ function answer(method: string, url: URL, body: any): unknown {
   switch (method + ' ' + url.pathname.replace('/v1', '')) {
     case 'GET /me/player':
       if (position() >= TRACKS[current].duration_ms) play(queue.shift() ?? 0);
-      return { is_playing: playing, progress_ms: position(), item: TRACKS[current], device: devices.find((d) => d.is_active), actions: { disallows: {} } };
+      return { is_playing: playing, progress_ms: position(), item: TRACKS[current], device: devices.find((d) => d.is_active), repeat_state: 'off', actions: { disallows: {} } };
     case 'GET /me/player/devices':
       return { devices };
     case 'GET /me/player/queue':
       return { queue: queue.map((i) => TRACKS[i]) };
     case 'GET /search': {
       const from = Number(url.searchParams.get('offset'));
-      return { tracks: { items: TRACKS.slice(from, from + 10) } };
+      const artist = /^artist:"(.*)"$/.exec(url.searchParams.get('q') ?? '')?.[1];
+      const found = TRACKS.filter((t) => artist === undefined || t.artists[0].name === artist);
+      return { tracks: { items: found.slice(from, from + 10) } };
     }
     case 'PUT /me/player/play':
-      if (body.uris) play(TRACKS.findIndex((t) => t.uri === body.uris[0]));
+      if (body.uris) {
+        const [first, ...rest] = body.uris.map((uri: string) => TRACKS.findIndex((t) => t.uri === uri));
+        play(first);
+        if (rest.length > 0) queue = rest;
+      }
       jump(position());
       playing = true;
       return null;

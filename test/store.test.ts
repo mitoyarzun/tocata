@@ -15,7 +15,7 @@ function setup(signedIn = true) {
     devices: vi.fn(async () => [device(), device({ id: 'd2', name: 'Phone', active: false })]),
     queue: vi.fn(async () => [track(2), track(3)]),
     search: vi.fn(async (_q: string, offset = 0): Promise<Track[]> => Array.from({ length: 10 }, (_, i) => track(offset + i))),
-    resume: ok(), playTrack: ok(), pause: ok(), next: ok(), previous: ok(), seek: ok(), volume: ok(), addToQueue: ok(), transfer: ok(),
+    resume: ok(), playTracks: ok(), repeatOff: ok(), pause: ok(), next: ok(), previous: ok(), seek: ok(), volume: ok(), addToQueue: ok(), transfer: ok(),
   };
   const pair = vi.fn(async (_code: string) => 'session');
   const session = { signedIn: () => signedIn, accept: vi.fn((text: string) => text === 'session'), endsAt: () => null, token: async () => 't', clear: vi.fn() };
@@ -243,4 +243,44 @@ test('connect: a failure shows why, and the user can try again', async () => {
   await store.connect('code');
   expect(get().signedIn).toBe(true);
   expect(api.playback).not.toHaveBeenCalled();
+});
+
+test('play song switches repeat off first, and plays also when that fails', async () => {
+  const { store, api, time, get, banner, setPlayback } = setup();
+  setPlayback(playback(0, { repeat: 'context' }));
+  store.start();
+  await time.settle();
+  api.repeatOff.mockRejectedValueOnce(new SpotifyError('forbidden', 'no'));
+  store.openView('search');
+  await store.play(track(5));
+  expect(api.playTracks).toHaveBeenCalledWith(['test:track:5']);
+  expect(api.repeatOff.mock.invocationCallOrder[0]).toBeLessThan(api.playTracks.mock.invocationCallOrder[0]);
+  expect(banner).not.toHaveBeenCalled();
+  expect(get().view).toBe('now');
+});
+
+test('the artist mix starts with the song and has each other song of the artist once', async () => {
+  const { store, api, time } = setup();
+  store.start();
+  await time.settle();
+  api.search.mockImplementation(async (_q, offset = 0) =>
+    offset > 0 ? [track(4)] : [track(9, { title: 'TRACK 5' }), track(2), track(3, { by: 'Band of Others', artists: ['Band of Others'] }), track(6, { by: 'Else', artists: ['Else'] }), track(2)],
+  );
+  await store.playMix(track(5, { artists: ['Band', 'Guest'] }));
+  expect(api.search.mock.calls).toEqual([['artist:"Band"', 0], ['artist:"Band"', 10]]);
+  expect(api.playTracks).toHaveBeenCalledWith(['test:track:5', 'test:track:2', 'test:track:4']);
+  expect(api.repeatOff).not.toHaveBeenCalled(); // it is off
+});
+
+test('a mix may repeat as a whole, but not one song of it', async () => {
+  const { store, api, time, setPlayback } = setup();
+  setPlayback(playback(0, { repeat: 'context' }));
+  store.start();
+  await time.settle();
+  await store.playMix(track(5));
+  expect(api.repeatOff).not.toHaveBeenCalled();
+  setPlayback(playback(0, { repeat: 'track' }));
+  await time.advance(1000);
+  await store.playMix(track(5));
+  expect(api.repeatOff).toHaveBeenCalledTimes(1);
 });

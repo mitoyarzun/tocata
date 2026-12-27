@@ -1,7 +1,7 @@
 // Pure functions: Web API JSON in, the types of the application out. The
 // input is unknown JSON, so each field is checked. Titles and names are kept
 // as Spotify sends them.
-import type { Blocked, Device, Playback, Track } from './types.js';
+import type { Blocked, Device, Playback, Repeat, Track } from './types.js';
 
 /** The cover on the screen is this many pixels wide and high. */
 export const COVER_SIZE = 300;
@@ -32,16 +32,16 @@ export function parseTrack(value: unknown): Track | null {
   if (uri === '' || (t.type !== 'track' && t.type !== 'episode')) return null;
   const album = obj(t.album);
   const show = obj(t.show);
-  const link = str(obj(t.external_urls).spotify);
   const episode = t.type === 'episode';
+  const artists = arr(t.artists).map((a) => str(obj(a).name)).filter((n) => n !== '');
   return {
     uri,
     kind: episode ? 'episode' : 'track',
     title: str(t.name),
-    by: episode ? str(show.name) : arr(t.artists).map((a) => str(obj(a).name)).filter((n) => n !== '').join(', '),
+    by: episode ? str(show.name) : artists.join(', '),
+    artists,
     album: episode ? '' : str(album.name),
     cover: pickCover(episode ? (arr(t.images).length > 0 ? t.images : show.images) : album.images),
-    link: link.startsWith('https://') ? link : null,
     durationMs: num(t.duration_ms),
   };
 }
@@ -68,6 +68,7 @@ export function parseDevices(value: unknown): Device[] {
   return arr(obj(value).devices).map(parseDevice).filter((d) => d !== null);
 }
 
+const REPEATS: Repeat[] = ['off', 'context', 'track'];
 const BLOCKABLE: Blocked[] = ['pausing', 'resuming', 'skipping_next', 'skipping_prev', 'seeking'];
 
 export function parsePlayback(value: unknown, now: number): Playback {
@@ -79,6 +80,7 @@ export function parsePlayback(value: unknown, now: number): Playback {
     progressMs: num(p.progress_ms),
     at: now,
     device: parseDevice(p.device),
+    repeat: REPEATS.find((r) => r === p.repeat_state) ?? null,
     blocked: new Set(BLOCKABLE.filter((k) => disallows[k] === true)),
   };
 }

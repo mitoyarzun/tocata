@@ -1,6 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { openUrl } from 'maemo:app';
-import { Box, Image, Label, Scale } from '@maemo-react/widgets';
+import { Box, Button, Image, Label, Scale } from '@maemo-react/widgets';
 import { deviceIcon } from './deviceIcon.js';
 import { Key } from './Key.js';
 import { COVER_SIZE, clock, positionAt } from '../spotify/model.js';
@@ -58,7 +57,6 @@ export function NowPlaying({ state, store, visible, running, full }: { state: St
   const device = p?.device ?? null;
   const can = (what: 'skipping_next' | 'skipping_prev' | 'seeking') => p != null && !p.blocked.has(what);
   const canToggle = p !== undefined && !p?.blocked.has(p.playing ? 'pausing' : 'resuming');
-  const link = track?.link ?? null;
   const cover = full ? FULL_COVER_SIZE : COVER_SIZE;
   return (
     <Box visible={visible} spacing={16} expand fill>
@@ -68,18 +66,13 @@ export function NowPlaying({ state, store, visible, running, full }: { state: St
           <About track={track} />
         ) : (
           <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>
-            {p === undefined ? 'Asking Spotify...' : p === null ? 'Nothing is playing. Start music on a device, or choose one in Devices.' : 'No details for this item.'}
+            {p === undefined ? 'Asking Spotify...' : p === null ? 'Nothing is playing. Select a device, or start music on one.' : 'No details for this item.'}
           </Label>
         )}
         <Box vertical expand fill />
         {track && p && (
-          <Box spacing={6}>
+          <Box>
             <Position playback={p} running={running && visible} />
-            {link !== null && (
-              <Key height={44} width={190} onClick={() => openUrl(link)}>
-                OPEN SPOTIFY
-              </Key>
-            )}
           </Box>
         )}
         {state.problem !== null && <Label wrap xalign={0} widthRequest={TEXT_WIDTH}>{state.problem}</Label>}
@@ -105,8 +98,12 @@ export function NowPlaying({ state, store, visible, running, full }: { state: St
           </Key>
         </Box>
         <Box spacing={8}>
-          {device !== null && <Image data={deviceIcon(device.type).off} width={24} height={24} />}
-          <Label xalign={0} ellipsize="end" widthRequest={device ? 158 : 190}>{device?.name ?? 'No device'}</Label>
+          <Button heightRequest={44} onClick={() => store.openView('devices')}>
+            <Box spacing={8} borderWidth={4}>
+              <Image data={deviceIcon(device?.type ?? '').off} width={24} height={24} />
+              <Label xalign={0} ellipsize="end" widthRequest={150}>{device?.name ?? 'Select device'}</Label>
+            </Box>
+          </Button>
           <Scale
             expand
             fill

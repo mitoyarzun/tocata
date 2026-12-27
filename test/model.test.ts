@@ -6,7 +6,7 @@ const image = (width: number | null) => ({ url: 'https://img.invalid/' + width, 
 
 const song = {
   type: 'track', uri: 'test:track:1', name: 'Tom & <Jerry>', artists: [{ name: 'A' }, { name: 'B' }],
-  album: { name: 'Album', images: [image(640), image(300), image(64)] }, duration_ms: 1000, external_urls: { spotify: 'https://open.spotify.com/track/1' },
+  album: { name: 'Album', images: [image(640), image(300), image(64)] }, duration_ms: 1000,
 };
 
 test('the cover is the smallest image that fills the screen size', () => {
@@ -20,14 +20,13 @@ test('the cover is the smallest image that fills the screen size', () => {
 
 test('a track keeps the text of Spotify', () => {
   expect(parseTrack(song)).toEqual({
-    uri: 'test:track:1', kind: 'track', title: 'Tom & <Jerry>', by: 'A, B', album: 'Album', cover: 'https://img.invalid/300',
-    link: 'https://open.spotify.com/track/1', durationMs: 1000,
+    uri: 'test:track:1', kind: 'track', title: 'Tom & <Jerry>', by: 'A, B', artists: ['A', 'B'], album: 'Album', cover: 'https://img.invalid/300', durationMs: 1000,
   });
 });
 
 test('an episode shows its show', () => {
   const t = parseTrack({ type: 'episode', uri: 'test:episode:1', name: 'One', show: { name: 'Show', images: [image(300)] }, duration_ms: 5 });
-  expect(t).toMatchObject({ kind: 'episode', by: 'Show', album: '', cover: 'https://img.invalid/300', link: null });
+  expect(t).toMatchObject({ kind: 'episode', by: 'Show', album: '', cover: 'https://img.invalid/300' });
 });
 
 test('unknown and broken items are left out', () => {
@@ -49,6 +48,7 @@ test('playback: a null item, and the commands that are not permitted', () => {
   const p = parsePlayback({ item: null, is_playing: true, actions: { disallows: { skipping_prev: true, seeking: false } } }, 7);
   expect(p).toMatchObject({ track: null, playing: true, at: 7, device: null });
   expect([...p.blocked]).toEqual(['skipping_prev']);
+  expect([undefined, 'track', 'new'].map((r) => parsePlayback({ repeat_state: r }, 0).repeat)).toEqual([null, 'track', null]);
 });
 
 test('the position moves only while music plays, and stops at the end', () => {

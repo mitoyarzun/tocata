@@ -13,7 +13,7 @@ export function Queue({ queue, store }: { queue: State['queue']; store: Store })
   );
   if (queue.items && queue.items.length > 0 && queue.error === null) {
     return (
-      <TrackList tracks={queue.items} selected={selected} onSelect={setSelected}>
+      <TrackList tracks={queue.items} selected={selected} onSelect={setSelected} hint="Tap a track to see all of its details.">
         {refresh}
       </TrackList>
     );
