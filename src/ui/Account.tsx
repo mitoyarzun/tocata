@@ -37,7 +37,7 @@ export function SignedOut({ message, busy, onConnect }: { message: string | null
       <Box spacing={20}>
         <Image data={APP_ICON} width={128} height={128} />
         <Box vertical spacing={12} expand fill>
-          <Label useMarkup xalign={0}>{'<big><b>Tocata, a music remote for the Nokia N810</b></big>'}</Label>
+          <Label useMarkup xalign={0}>{'<big><b>Tocata, a music remote for the N810</b></big>'}</Label>
           <Label wrap xalign={0} widthRequest={520}>
             {'To connect your Spotify account, open the tocata folder on your computer and run:\n    node tools/sign-in.mjs\nThen type the code that it shows:'}
           </Label>
