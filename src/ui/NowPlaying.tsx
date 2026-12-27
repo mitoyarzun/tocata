@@ -10,6 +10,8 @@ import { escape, titleLines } from './text.js';
 
 /** The width of the text beside the cover: 364 pixels are free on the N810. A GTK label needs it to wrap. */
 const TEXT_WIDTH = 360;
+/** In full screen the cover takes all of the new space, and the text beside it keeps its width. */
+const FULL_COVER_SIZE = 400;
 
 /** Shows the time. Only this label changes each second, not the screen. */
 function Position({ playback, running }: { playback: Playback; running: boolean }) {
@@ -50,16 +52,17 @@ const About = memo(function About({ track }: { track: Track }) {
   );
 });
 
-export function NowPlaying({ state, store, visible, running }: { state: State; store: Store; visible: boolean; running: boolean }) {
+export function NowPlaying({ state, store, visible, running, full }: { state: State; store: Store; visible: boolean; running: boolean; full: boolean }) {
   const p = state.playback;
   const track = p?.track ?? null;
   const device = p?.device ?? null;
   const can = (what: 'skipping_next' | 'skipping_prev' | 'seeking') => p != null && !p.blocked.has(what);
   const canToggle = p !== undefined && !p?.blocked.has(p.playing ? 'pausing' : 'resuming');
   const link = track?.link ?? null;
+  const cover = full ? FULL_COVER_SIZE : COVER_SIZE;
   return (
     <Box visible={visible} spacing={16} expand fill>
-      <Image src={track?.cover} width={COVER_SIZE} height={COVER_SIZE} radius={4} yalign={0} />
+      <Image src={track?.cover} width={cover} height={cover} radius={4} yalign={0} />
       <Box vertical spacing={6} expand fill>
         {track ? (
           <About track={track} />

@@ -15,8 +15,14 @@ With `--demo`, on a real N810 at 400 MHz, on 2026-12-26:
 - From a tap on Next to the new title: 1,120 to 1,285 ms (0.2.1, 5 taps).
 
 The taps were simulated. The demo adds a network delay of 150 ms to each
-request. Not measured yet: the real Spotify service, a start directly after a
+request. Not measured yet: times with the real Spotify service, a start directly after a
 reboot, and taps with a finger.
+
+## Full screen
+
+The full screen button of the N810 (F6) switches full screen on and off, and so
+does the menu. The cover on Now playing is then 400 pixels wide instead of 300.
+It is the same image file, scaled up, so nothing is downloaded again.
 
 ## Where the sign-in is
 
