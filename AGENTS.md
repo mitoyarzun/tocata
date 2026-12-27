@@ -12,7 +12,8 @@ A Spotify remote for the Nokia N810. Your user probably wants one of these:
   their own terminal.
 - On the tablet, do not print `localStorage.json`: it holds the sign-in.
 - Use `--demo` for every screenshot. It has invented music and no account.
-- Do not flash the tablet or change its kernel. Tocata does not need it.
+- Do not flash the tablet or change its kernel. Tocata needs the n810-modern
+  packages, but not its kernel.
 
 ## Set it up
 
@@ -21,10 +22,20 @@ Wi-Fi, a computer on the same network with `ssh` and Node.js 22, Spotify
 Premium, and a phone, computer or speaker that plays the music. Give your user
 one step at a time.
 
-**1. Your user, on the tablet: install.** In the Application manager, open
-Tools > Application catalogue, tap New, type a name and the web address
-`http://maemo.72.cl`, and leave the other fields. Then install Tocata and
-`n810-modern-ssh` from Browse installable applications. The rest comes with them.
+**1. Your user, on the tablet: modernize it, then install Tocata.** A stock N810
+cannot connect to Spotify: its OpenSSL from 2007 stops at TLS 1.0, and its
+certificates are old. [n810-modern](https://github.com/mitoyarzun/n810-modern)
+adds current versions beside the old ones and replaces nothing. Tocata does not
+work without it.
+
+- Check the date and time of the tablet. With a wrong date, HTTPS fails.
+- In the Application manager, open Tools > Application catalogue, tap New, type
+  a name and the web address `http://maemo.72.cl`, and leave the other fields.
+- From Browse installable applications, install `n810-modern-ssh`. It brings
+  `n810-modern-tls`: OpenSSL 3.5, curl and current certificates.
+- Then install Tocata. It brings the maemo-react runtime.
+
+The new kernel of n810-modern is not necessary. Do not flash it for Tocata.
 
 **2. You and your user: SSH access.** Do the steps under "Then get SSH access"
 in the [n810-modern instructions](https://github.com/mitoyarzun/n810-modern/blob/main/AGENTS.md#install-on-a-tablet).
@@ -70,7 +81,7 @@ step 4 again.
 | "Tocata is open on the tablet" | Close it with the X. The button beside the X only hides it |
 | "Port 8000 is in use" | Stop the program that uses it. The redirect address needs this port |
 | "Spotify did not give the sign-in" | Check the redirect URI and the client ID in the dashboard |
-| Certificate or HTTPS errors on the tablet | Check the date of the tablet. An empty backup battery sets it to 1970 |
+| Certificate or HTTPS errors on the tablet | Check that `n810-modern-tls` is installed, and the date of the tablet. An empty backup battery sets it to 1970 |
 | Tocata shows no device | Open Spotify on another device and play something |
 
 ## Run it on a computer
