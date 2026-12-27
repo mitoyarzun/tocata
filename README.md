@@ -22,7 +22,7 @@ N810. It works on a real N810 with a real Spotify account.
 ## Try it
 
 On the tablet you need `n810-modern-tls` and `n810-modern-ssh`, then the
-maemo-react runtime 0.9.0. On your computer: Node 22 and maemo-react in
+maemo-react runtime 0.10.0. On your computer: Node 22 and maemo-react in
 `../maemo-react`. You also need Spotify Premium. In the [Spotify dashboard](https://developer.spotify.com/dashboard),
 make a Web API app with the redirect address `http://127.0.0.1:8000/callback`.
 

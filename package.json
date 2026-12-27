@@ -1,6 +1,6 @@
 {
   "name": "tocata",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Tocata, a music remote for the Nokia N810",
   "private": true,
   "type": "module",
