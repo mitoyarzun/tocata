@@ -87,21 +87,15 @@ export function NowPlaying({ state, store, visible, running, full }: { state: St
           </Box>
         )}
         <Box spacing={6}>
-          <Key height={60} disabled={!can('skipping_prev')} onClick={store.previous}>
-            Previous
-          </Key>
-          <Key height={60} disabled={!canToggle} onClick={store.playPause}>
-            {p?.playing ? 'Pause' : 'Play'}
-          </Key>
-          <Key height={60} disabled={!can('skipping_next')} onClick={store.next}>
-            Next
-          </Key>
+          <Key height={60} icon="previous" disabled={!can('skipping_prev')} onClick={store.previous} />
+          <Key height={60} icon={p?.playing ? 'pause' : 'play'} disabled={!canToggle} onClick={store.playPause} />
+          <Key height={60} icon="next" disabled={!can('skipping_next')} onClick={store.next} />
         </Box>
         <Box spacing={8}>
           <Button heightRequest={44} onClick={() => store.openView('devices')}>
             <Box spacing={8} borderWidth={4}>
               <Image data={deviceIcon(device?.type ?? '').off} width={24} height={24} />
-              <Label xalign={0} ellipsize="end" widthRequest={150}>{device?.name ?? 'Select device'}</Label>
+              <Label xalign={0} ellipsize="end" widthRequest={184}>{device?.name ?? 'Select device'}</Label>
             </Box>
           </Button>
           <Scale

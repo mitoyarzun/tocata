@@ -1,7 +1,7 @@
 {
   "id": "tocata",
   "name": "Tocata",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A music remote for the Nokia N810",
   "icon": "assets/icon.png"
 }

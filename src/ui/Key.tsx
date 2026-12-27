@@ -1,4 +1,5 @@
-import { Button } from '@maemo-react/widgets';
+import { Button, Image } from '@maemo-react/widgets';
+import { PLAYER_ICONS } from '../assets/icons.js';
 
 /**
  * A button of Tocata. GTK draws the text of an insensitive button with a
@@ -6,8 +7,10 @@ import { Button } from '@maemo-react/widgets';
  * has the style of "tocata-off" and does nothing. The new key makes a new
  * button: GTK reads the style of the text inside only once.
  */
-export function Key({ children, height = 48, width, disabled = false, onClick }: {
-  children: string;
+export function Key({ children, icon, height = 48, width, disabled = false, onClick }: {
+  children?: string;
+  /** An icon in place of the text. */
+  icon?: keyof typeof PLAYER_ICONS;
   height?: number;
   /** Without a width, the button takes its part of the row. */
   width?: number;
@@ -25,7 +28,7 @@ export function Key({ children, height = 48, width, disabled = false, onClick }:
       heightRequest={height}
       onClick={disabled ? undefined : onClick}
     >
-      {children}
+      {icon ? <Image data={PLAYER_ICONS[icon][disabled ? 'off' : 'on']} width={32} height={32} /> : children}
     </Button>
   );
 }
