@@ -1,7 +1,8 @@
 // The look of Tocata: night blue, cream and orange, the colors of its icon.
 // It is a gtkrc text, the style language of GTK 2. engine "" turns off the
 // image engine of the Maemo themes, and a thickness of 0 removes the 3D edges.
-// Each style repeats it, because a style does not copy it from its parent.
+// Each style repeats it, because a style does not copy it from its parent. The
+// menu does not: it keeps the white images of the Maemo theme, with dark text.
 //
 // Buttons have no hover color: on a touch screen the pointer stays where the
 // finger was. The banner is white, like the frame that the window manager draws
@@ -121,9 +122,16 @@ style "tocata-banner" = "tocata" {
   fg[NORMAL] = "${NIGHT}"
 }
 
+style "tocata-menu" = "tocata" {
+  fg[NORMAL] = "${NIGHT}"
+  fg[PRELIGHT] = "${NIGHT}"
+  fg[SELECTED] = "${NIGHT}"
+}
+
 class "GtkWidget" style "tocata"
 class "HildonWindow" style "tocata"
 widget_class "*HildonBanner*" style "tocata-banner"
+widget_class "*GtkMenu*" style "tocata-menu"
 class "GtkButton" style "tocata-button"
 widget_class "*GtkButton*" style "tocata-button"
 widget "*tocata-off*" style "tocata-off"
