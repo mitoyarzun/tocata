@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sign in to Spotify on this computer, and give the sign-in to the tablet.
 //
-//   npm run sign-in -- --host <tablet address> [--port 2222] [--user user]
+//   npm run sign-in -- --host <tablet address> [--port <SSH port>] [--user user]
 //
 // The browser of the tablet is from 2007, so the sign-in happens here: OAuth
 // with PKCE, without a client secret. The refresh token goes to the tablet
@@ -10,6 +10,7 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { connect } from 'node:net';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
@@ -126,12 +127,37 @@ export function remoteScript(bytes) {
 const FAILURES = {
   10: 'Tocata is open on the tablet. Close it, then run the command again.',
   11: 'The tablet could not write the file.',
-  255: 'No SSH connection to the tablet. Check that it is on, on Wi-Fi, and that the address is right.',
+  255: 'The tablet did not accept the SSH connection. The reason is in the line above. For "Permission denied", put your SSH key on the tablet first.',
 };
+
+/** n810-modern-ssh uses port 2222 when the SSH server of Diablo has port 22, and port 22 on a fresh tablet. */
+const PORTS = [2222, 22];
+
+const answers = (host, port, ms) =>
+  new Promise((resolve) => {
+    const socket = connect({ host, port });
+    const end = (ok) => {
+      clearTimeout(timer);
+      socket.destroy();
+      resolve(ok);
+    };
+    const timer = setTimeout(() => end(false), ms);
+    socket.on('connect', () => end(true));
+    socket.on('error', () => end(false));
+  });
+
+/** The first port that answers. The tablet can sleep, so give it some seconds. */
+export async function findPort(host, ports = PORTS, ms = 8000) {
+  const open = await Promise.all(ports.map((port) => answers(host, port, ms)));
+  const port = ports.find((_, i) => open[i]);
+  if (port === undefined) throw new Error(`Nothing answers at ${host}, port ${ports.join(' or ')}. Check that the tablet is awake and on Wi-Fi, that the address is right, and that n810-modern-ssh is installed.`);
+  return port;
+}
 
 function ssh(target, script, input) {
   return new Promise((resolve, reject) => {
-    const child = spawn('ssh', ['-p', String(target.port), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '--', `${target.user}@${target.host}`, script], {
+    // accept-new: BatchMode cannot ask about a tablet that this computer does not know. A changed key is still refused.
+    const child = spawn('ssh', ['-p', String(target.port), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'StrictHostKeyChecking=accept-new', '--', `${target.user}@${target.host}`, script], {
       stdio: ['pipe', 'inherit', 'inherit'],
     });
     child.on('error', reject);
@@ -142,17 +168,18 @@ function ssh(target, script, input) {
 }
 
 export function parseArgs(argv) {
-  const target = { host: '', port: 2222, user: 'user' };
+  const target = { host: '', port: '', user: 'user' };
   for (let i = 0; i < argv.length; i += 2) {
     const name = argv[i].replace(/^--/, '');
     const value = argv[i + 1];
-    if (!argv[i].startsWith('--') || !(name in target) || value === undefined) throw new Error('usage: npm run sign-in -- --host <tablet address> [--port 2222] [--user user]');
+    if (!argv[i].startsWith('--') || !(name in target) || value === undefined) throw new Error('usage: npm run sign-in -- --host <tablet address> [--port <SSH port>] [--user user]');
     target[name] = value;
   }
-  target.port = Number(target.port);
+  // Without a port, the tool looks for it.
+  target.port = target.port === '' ? null : Number(target.port);
   if (!/^[A-Za-z0-9.:]+$/.test(target.host)) throw new Error('Give the address of the tablet: npm run sign-in -- --host <tablet address>');
   if (!/^[A-Za-z0-9._][A-Za-z0-9._-]*$/.test(target.user)) throw new Error('The user name is not valid');
-  if (!Number.isInteger(target.port) || target.port < 1 || target.port > 65535) throw new Error('The port is not valid');
+  if (target.port !== null && (!Number.isInteger(target.port) || target.port < 1 || target.port > 65535)) throw new Error('The port is not valid');
   return target;
 }
 
@@ -184,6 +211,7 @@ async function main() {
   const target = parseArgs(process.argv.slice(2));
   // Check the tablet first, so a sign-in is not lost at the last step.
   console.log(`Looking for the tablet at ${target.host}...`);
+  target.port = await findPort(target.host, target.port === null ? PORTS : [target.port]);
   await ssh(target, remoteScript(0).split('\n').slice(0, 3).join('\n'), '');
   const clientId = await askHidden('Client ID of your Spotify app (the text stays hidden): ');
   if (!/^[0-9a-f]{32}$/i.test(clientId)) throw new Error('A client ID has 32 characters: 0-9 and a-f. Copy it from developer.spotify.com/dashboard.');

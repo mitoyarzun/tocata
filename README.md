@@ -32,10 +32,8 @@ You need Spotify Premium, and Node 22 on your computer.
    tablet:
 
 ```sh
-node tools/sign-in.mjs --host <tablet address> --port 22
+node tools/sign-in.mjs --host <tablet address>
 ```
-
-Use port 2222 if the tablet also has Diablo's own SSH server.
 
 Sign-in, development and measurements: [docs/notes.md](docs/notes.md).
 

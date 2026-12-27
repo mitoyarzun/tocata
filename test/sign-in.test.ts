@@ -1,11 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 // @ts-ignore a plain JavaScript tool
-import { REDIRECT, exchange, parseArgs, readCallback, remoteScript, startPkce, storageFile, waitForCode } from '../tools/sign-in.mjs';
+import { REDIRECT, exchange, findPort, parseArgs, readCallback, remoteScript, startPkce, storageFile, waitForCode } from '../tools/sign-in.mjs';
 import { SESSION_KEY, readSession } from '../src/spotify/session.js';
 import { fakeFetch } from './fakes.js';
 
@@ -74,8 +75,26 @@ test.skipIf(process.platform !== 'linux')('the tablet script stops when Tocata r
 });
 
 test('arguments reach ssh only when they are safe', () => {
-  expect(parseArgs(['--host', '192.168.0.5'])).toEqual({ host: '192.168.0.5', port: 2222, user: 'user' });
+  expect(parseArgs(['--host', '192.168.0.5'])).toEqual({ host: '192.168.0.5', port: null, user: 'user' });
+  expect(parseArgs(['--host', 'a', '--port', '22']).port).toBe(22);
   for (const bad of [[], ['--host', '-oProxyCommand=x'], ['--host', 'a b'], ['--host', 'a', '--port', '0'], ['--host', 'a', '--user', '-x'], ['--nope', '1']]) {
     expect(() => parseArgs(bad)).toThrow();
+  }
+});
+
+test('the tool finds the SSH port by itself, and prefers the first one', async () => {
+  const servers = [createServer(), createServer(), createServer()];
+  const ports: number[] = [];
+  for (const s of servers) {
+    await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
+    ports.push((s.address() as AddressInfo).port);
+  }
+  await new Promise((r) => servers[0].close(r)); // nothing listens there now
+  try {
+    expect(await findPort('127.0.0.1', ports)).toBe(ports[1]);
+    await expect(findPort('127.0.0.1', [ports[0]])).rejects.toThrow('n810-modern-ssh');
+  } finally {
+    servers[1].close();
+    servers[2].close();
   }
 });
