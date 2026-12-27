@@ -5,17 +5,17 @@ import { SESSION_KEY } from './spotify/session.js';
 const MINUTE = 60_000;
 
 const TRACKS = [
-  ['Lámpara de sodio', 'Los Faros de Atacama', 'Carretera nocturna', 3.4],
+  ['Sodium Lamp', 'The Salt Flat Radios', 'Night Highway Tape', 3.4],
   ['Cassette Weather', 'Mirelle Oduya', 'Soft Machines for Rainy Days', 4.1],
   ['Four Hundred Megahertz', 'The Slow Clocks', 'Small Computers', 2.9],
   ['Paper Lighthouse', 'Ana & the Ferrymen', 'Paper Lighthouse', 3.8],
-  ['Estación Central, 6 a. m.', 'Los Faros de Atacama', 'Carretera nocturna', 5.2],
+  ['Central Station, 6 a.m.', 'The Salt Flat Radios', 'Night Highway Tape', 5.2],
   ['A Very Long Goodbye to the Last Telephone Box on the Coast Road', 'Orchestra of Small Repairs, Mirelle Oduya', 'Field Notes', 6.3],
   ['Stylus', 'The Slow Clocks', 'Small Computers', 2.2],
   ['Tide Table', 'Ana & the Ferrymen', 'Paper Lighthouse', 4.6],
   ['Bakelite', 'Juno Verhaegen', 'Bakelite', 3.1],
   ['Resistor Song', 'The Slow Clocks', 'Small Computers', 3.3],
-  ['Viento sur', 'Los Faros de Atacama', 'Carretera nocturna', 4.4],
+  ['South Wind', 'The Salt Flat Radios', 'Night Highway Tape', 4.4],
   ['Second Hand', 'Juno Verhaegen', 'Bakelite', 2.7],
   ['Kiosk', 'Mirelle Oduya', 'Soft Machines for Rainy Days', 3.9],
 ].map(([name, artist, album, minutes], i) => ({

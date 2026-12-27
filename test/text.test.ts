@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { titleLines } from '../src/ui/text.js';
 
 test('a short title stays in one line', () => {
-  expect(titleLines('Lámpara de sodio')).toEqual(['Lámpara de sodio', '']);
+  expect(titleLines('Sodium Lamp')).toEqual(['Sodium Lamp', '']);
 });
 
 test('a long title breaks between words, and the rest goes to the second line', () => {
