@@ -35,7 +35,7 @@ this command already works:
 ssh -o BatchMode=yes -p 22 user@<tablet> true
 ```
 
-If port 22 refuses, try 2222. Use the same port in step 4.
+If port 22 refuses, try 2222.
 
 **3. Your user, in a browser: make a Spotify app.** In the
 [Spotify dashboard](https://developer.spotify.com/dashboard), select Create app:
@@ -53,7 +53,7 @@ tablet first, with the X. Then, in a copy of this repository, without
 `npm install`:
 
 ```sh
-node tools/sign-in.mjs --host <tablet> --port 22
+node tools/sign-in.mjs --host <tablet>
 ```
 
 A browser opens and your user approves. The browser must be on the same
@@ -65,7 +65,8 @@ step 4 again.
 
 | Problem | Do this |
 | --- | --- |
-| "No SSH connection to the tablet" | Wrong port, the tablet sleeps, or its host key is not accepted yet: run the last command of step 2's instructions |
+| "Nothing answers at ..." | The tablet sleeps or is not on Wi-Fi, the address is wrong, or `n810-modern-ssh` is not installed |
+| "The tablet did not accept the SSH connection" | The line above it has the reason. "Permission denied": the SSH key is not on the tablet, so do step 2 |
 | "Tocata is open on the tablet" | Close it with the X. The button beside the X only hides it |
 | "Port 8000 is in use" | Stop the program that uses it. The redirect address needs this port |
 | "Spotify did not give the sign-in" | Check the redirect URI and the client ID in the dashboard |
