@@ -41,6 +41,10 @@ Do not commit your client ID or a token.
 
 ## Develop
 
+The build needs maemo-react with runtime 0.10.0 in `../maemo-react`. Then
+`npm install`, and `npm run deploy -- --host <tablet address>` to install your
+build on the tablet.
+
 ```sh
 npm test            # the logic, with invented data and a fake clock
 npm run typecheck

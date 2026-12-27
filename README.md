@@ -21,16 +21,21 @@ N810. It works on a real N810 with a real Spotify account.
 
 ## Try it
 
-On the tablet you need `n810-modern-tls` and `n810-modern-ssh`, then the
-maemo-react runtime 0.10.0. On your computer: Node 22 and maemo-react in
-`../maemo-react`. You also need Spotify Premium. In the [Spotify dashboard](https://developer.spotify.com/dashboard),
-make a Web API app with the redirect address `http://127.0.0.1:8000/callback`.
+You need Spotify Premium, and Node 22 on your computer.
+
+1. On the N810, [add the address](https://github.com/mitoyarzun/n810-modern#install)
+   `http://maemo.72.cl` to the Application manager. Install `tocata` and
+   `n810-modern-ssh`, and [set up the SSH key](https://github.com/mitoyarzun/n810-modern/blob/main/INSTALL.md#the-ssh-server).
+2. In the [Spotify dashboard](https://developer.spotify.com/dashboard), make a
+   Web API app with the redirect address `http://127.0.0.1:8000/callback`.
+3. On your computer, in a copy of this repository, with Tocata closed on the
+   tablet:
 
 ```sh
-npm install
-npm run deploy -- --host <tablet address>
-npm run sign-in -- --host <tablet address>   # with Tocata closed on the tablet
+node tools/sign-in.mjs --host <tablet address> --port 22
 ```
+
+Use port 2222 if the tablet also has Diablo's own SSH server.
 
 Sign-in, development and measurements: [docs/notes.md](docs/notes.md).
 
