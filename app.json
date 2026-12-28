@@ -3,6 +3,7 @@
   "name": "Tocata",
   "version": "0.3.2",
   "description": "A music remote for the Nokia N810",
+  "maintainer": "Jaime Oyarzun Knittel <mito.oyarzun@gmail.com>",
   "icon": "assets/icon.png",
   "icon26": "assets/icon-26.png"
 }
