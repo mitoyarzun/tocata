@@ -16,8 +16,8 @@ N810 with invented music. Nothing to install (28 MB).
   The N810's own TLS is too old for that, so
   [n810-modern](https://github.com/mitoyarzun/n810-modern) brings OpenSSL 3.5
   and curl.
-- **Small.** On a 400 MHz ARM with 128 MB of RAM, it starts in about 2.4 s and
-  peaks at 9 to 12 MB ([how we measured](docs/notes.md#measured-on-the-n810)).
+- **Small.** On a 400 MHz ARM with 128 MB of RAM, it starts in about 3
+  seconds and uses roughly 10 to 15 MB of memory ([how we measured](docs/notes.md#measured-on-the-n810)).
 
 It is a remote: the music plays on your phone, computer or speaker, not on the
 N810. It works on a real N810 with a real Spotify account.

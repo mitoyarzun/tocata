@@ -4,18 +4,19 @@ The details behind the [README](../README.md).
 
 ## Measured on the N810
 
-With `--demo`, on a real N810 at 400 MHz, on 2026-12-26:
+With `--demo`, on a real N810 at 400 MHz, on 2026-12-26 and 27:
 
 - From start to the first cover: 2.36 and 2.39 s with version 0.2.2, and 3.05 s
   for the first start after the install. An earlier session measured 3.58 to
   3.89 s with 0.2.0, and we do not know the full cause of the difference.
 - Peak memory (VmHWM): 9.2 MB after the start (0.2.2), and 12.1 to 12.2 MB after
-  several screens (0.2.1).
+  several screens (0.2.1). 14.1 MB with 0.3.1, after more steps: several
+  searches, three covers and full screen.
 - From a tap on a tab to the complete screen: 391 to 949 ms (0.2.0).
 - From a tap on Next to the new title: 1,120 to 1,285 ms (0.2.1, 5 taps).
 
 The taps were simulated. The demo adds a network delay of 150 ms to each
-request. Not measured yet: times with the real Spotify service, a start directly after a
+request. Not measured yet: the start time of versions after 0.2.2, times with the real Spotify service, a start directly after a
 reboot, and taps with a finger.
 
 ## Full screen
