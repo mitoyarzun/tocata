@@ -40,7 +40,7 @@ export function Devices({ devices, store }: { devices: State['devices']; store: 
       )}
       <Box spacing={6}>
         <Key height={52} disabled={!(device !== null && usable(device))} onClick={() => device && store.transfer(device)}>
-          Play here
+          Use this device
         </Key>
         <Key height={52} disabled={devices.busy} onClick={store.loadDevices}>
           Refresh

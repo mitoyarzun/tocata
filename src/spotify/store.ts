@@ -277,8 +277,15 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     async transfer(device: Device) {
       const { id } = device;
       if (id === null) return;
+      // A remote follows the music of a device. So ask what plays now: a device
+      // that is active already gets no command, which could change its songs.
+      const send = async () => {
+        const playback = await api.playback();
+        if (playback?.device?.id === id) set({ playback });
+        else await api.transfer(id);
+      };
       // No banner: Now playing shows the device, and a banner covers the Devices tab.
-      if (await run(null, () => api.transfer(id))) openView('now');
+      if (await run(null, send)) openView('now');
     },
     async play(track: Track) {
       if (await run(null, () => start([track.uri], false))) openView('now');

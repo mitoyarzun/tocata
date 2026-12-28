@@ -39,6 +39,7 @@ export interface Api {
   seek(ms: number): Promise<void>;
   volume(percent: number): Promise<void>;
   addToQueue(uri: string): Promise<void>;
+  /** Move the playback to this device. What plays goes on, and what is paused stays paused. */
   transfer(deviceId: string): Promise<void>;
   /** No request before this time: Spotify asked us to wait. */
   waitUntil(): number;
@@ -141,6 +142,6 @@ export function createApi({ fetch, session, now, setTimeout, clearTimeout }: Api
     seek: (ms) => command('PUT', '/me/player/seek?position_ms=' + Math.max(0, Math.round(ms))),
     volume: (percent) => command('PUT', '/me/player/volume?volume_percent=' + Math.min(100, Math.max(0, Math.round(percent)))),
     addToQueue: (uri) => command('POST', '/me/player/queue?uri=' + encodeURIComponent(uri)),
-    transfer: (id) => command('PUT', '/me/player', { device_ids: [id], play: true }),
+    transfer: (id) => command('PUT', '/me/player', { device_ids: [id] }),
   };
 }

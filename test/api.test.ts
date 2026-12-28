@@ -34,7 +34,7 @@ test('the commands match the Web API reference', async () => {
     ['PUT', '/me/player/seek?position_ms=1235', '{}'],
     ['PUT', '/me/player/volume?volume_percent=100', '{}'],
     ['POST', '/me/player/queue?uri=spotify%3Atrack%3A1', '{}'],
-    ['PUT', '/me/player', '{"device_ids":["d1"],"play":true}'],
+    ['PUT', '/me/player', '{"device_ids":["d1"]}'],
   ]);
   expect(calls[0].headers.Authorization).toBe('Bearer old');
 });

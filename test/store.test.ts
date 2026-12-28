@@ -284,3 +284,17 @@ test('a mix may repeat as a whole, but not one song of it', async () => {
   await store.playMix(track(5));
   expect(api.repeatOff).toHaveBeenCalledTimes(1);
 });
+
+test('a device that plays already gets no command, and its music shows', async () => {
+  const { store, api, time, get, setPlayback } = setup();
+  setPlayback(null);
+  store.start();
+  await time.settle();
+  store.openView('devices');
+  // The music started on the device after the last answer.
+  setPlayback(playback(0, { track: track(7), device: device({ id: 'd2' }) }));
+  await store.transfer(device({ id: 'd2', active: false }));
+  expect(api.transfer).not.toHaveBeenCalled();
+  expect(api.resume).not.toHaveBeenCalled();
+  expect(get()).toMatchObject({ view: 'now', playback: { track: { uri: 'test:track:7' }, device: { id: 'd2' } } });
+});
