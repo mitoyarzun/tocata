@@ -41,6 +41,8 @@ node tools/sign-in.mjs
 
 Sign-in, development and measurements: [docs/notes.md](docs/notes.md).
 
+Built with help from AI models, mainly Claude Opus.
+
 Not affiliated with Spotify or Nokia.
 
 MIT licensed. The Spotify logo is a trademark of Spotify and is not covered by
