@@ -63,7 +63,11 @@ let current = 0;
 let playing = true;
 let progress = 48_000;
 let since = Date.now();
+/** The rest of the playlist. */
 let queue = [1, 2, 3, 4, 5, 6];
+/** The songs that the user added: they play before the rest, as in Spotify. */
+let added: number[] = [];
+const takeNext = () => added.shift() ?? queue.shift();
 
 const position = () => Math.min(progress + (playing ? Date.now() - since : 0), TRACKS[current].duration_ms);
 
@@ -81,12 +85,12 @@ function play(index: number) {
 function answer(method: string, url: URL, body: any): unknown {
   switch (method + ' ' + url.pathname.replace('/v1', '')) {
     case 'GET /me/player':
-      if (position() >= TRACKS[current].duration_ms) play(queue.shift() ?? 0);
+      if (position() >= TRACKS[current].duration_ms) play(takeNext() ?? 0);
       return { is_playing: playing, progress_ms: position(), item: TRACKS[current], device: devices.find((d) => d.is_active), repeat_state: 'off', actions: { disallows: {} } };
     case 'GET /me/player/devices':
       return { devices };
     case 'GET /me/player/queue':
-      return { queue: queue.map((i) => TRACKS[i]) };
+      return { queue: [...added, ...queue].map((i) => TRACKS[i]) };
     case 'GET /search': {
       const from = Number(url.searchParams.get('offset'));
       const artist = /^artist:"(.*)"$/.exec(url.searchParams.get('q') ?? '')?.[1];
@@ -107,7 +111,7 @@ function answer(method: string, url: URL, body: any): unknown {
       playing = false;
       return null;
     case 'POST /me/player/next':
-      play(queue.shift() ?? (current + 1) % TRACKS.length);
+      play(takeNext() ?? (current + 1) % TRACKS.length);
       return null;
     case 'POST /me/player/previous':
       play((current + TRACKS.length - 1) % TRACKS.length);
@@ -116,7 +120,7 @@ function answer(method: string, url: URL, body: any): unknown {
       for (const d of devices) if (d.is_active) d.volume_percent = Number(url.searchParams.get('volume_percent'));
       return null;
     case 'POST /me/player/queue':
-      queue = [...queue, TRACKS.findIndex((t) => t.uri === url.searchParams.get('uri'))];
+      added = [...added, TRACKS.findIndex((t) => t.uri === url.searchParams.get('uri'))];
       return null;
     case 'PUT /me/player':
       for (const d of devices) d.is_active = d.id === body.device_ids[0];

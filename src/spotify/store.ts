@@ -229,6 +229,13 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
     await api.playTracks(uris);
   }
 
+  /** Is this the next song? Spotify needs a moment to show a new one, so ask twice. */
+  async function isNext(uri: string): Promise<boolean> {
+    if ((await api.queue())[0]?.uri === uri) return true;
+    await new Promise<void>((done) => setTimeout(done, AFTER_COMMAND_MS));
+    return (await api.queue())[0]?.uri === uri;
+  }
+
   /** Remove both flags: the guess changes which of the two is permitted. */
   const unblocked = (p: Playback) => new Set([...p.blocked].filter((b) => b !== 'pausing' && b !== 'resuming'));
 
@@ -288,7 +295,23 @@ export function createStore({ api, session, now, setTimeout, clearTimeout, banne
       if (await run(null, send)) openView('now');
     },
     async play(track: Track) {
-      if (await run(null, () => start([track.uri], false))) openView('now');
+      let plays = true;
+      const send = async () => {
+        const p = await api.playback();
+        if (!p?.track) return start([track.uri], false);
+        // Something is there: put the song in the queue and skip to it, so the playlist goes on after it.
+        if (p.repeat === 'track') await api.repeatOff().catch(() => {});
+        await api.addToQueue(track.uri);
+        plays = !p.blocked.has('skipping_next') && (await isNext(track.uri));
+        if (!plays) return;
+        await api.next();
+        skipped = p.track.uri;
+        // A skip can leave paused music paused. Spotify refuses this command when it plays already.
+        if (!p.playing) await api.resume().catch(() => {});
+      };
+      if (!(await run(null, send))) return;
+      if (plays) openView('now');
+      else banner('In the queue, after your other songs');
     },
     /**
      * Play this track and then more of its artist. The Web API has no radio and

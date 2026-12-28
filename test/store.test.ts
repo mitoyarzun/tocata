@@ -245,16 +245,47 @@ test('connect: a failure shows why, and the user can try again', async () => {
   expect(api.playback).not.toHaveBeenCalled();
 });
 
-test('play song switches repeat off first, and plays also when that fails', async () => {
-  const { store, api, time, get, banner, setPlayback } = setup();
-  setPlayback(playback(0, { repeat: 'context' }));
-  store.start();
-  await time.settle();
-  api.repeatOff.mockRejectedValueOnce(new SpotifyError('forbidden', 'no'));
+test('play song plays now and keeps the playlist: queue, then skip', async () => {
+  const { store, api, get, banner } = setup();
+  api.queue.mockResolvedValue([track(5), track(2)]);
   store.openView('search');
   await store.play(track(5));
+  expect(api.addToQueue).toHaveBeenCalledWith('test:track:5');
+  expect(api.addToQueue.mock.invocationCallOrder[0]).toBeLessThan(api.next.mock.invocationCallOrder[0]);
+  for (const fn of [api.playTracks, api.resume, api.repeatOff, banner]) expect(fn).not.toHaveBeenCalled();
+  expect(get().view).toBe('now');
+});
+
+test('play song waits behind the queue of the user, and never skips to another song', async () => {
+  const { store, api, time, get, banner } = setup();
+  store.openView('search');
+  const done = store.play(track(5)); // the queue starts with track 2
+  await time.advance(1000);
+  await done;
+  expect(api.queue).toHaveBeenCalledTimes(2);
+  expect(api.next).not.toHaveBeenCalled();
+  expect(banner).toHaveBeenCalledWith('In the queue, after your other songs');
+  expect(get().view).toBe('search');
+});
+
+test('play song also starts paused music, and ends the repeat of one song', async () => {
+  const { store, api, setPlayback } = setup();
+  setPlayback(playback(0, { playing: false, repeat: 'track' }));
+  api.queue.mockResolvedValue([track(5)]);
+  api.resume.mockRejectedValueOnce(new SpotifyError('forbidden', 'it plays already'));
+  await store.play(track(5));
+  expect(api.repeatOff).toHaveBeenCalledTimes(1);
+  expect(api.next).toHaveBeenCalledTimes(1);
+  expect(api.resume).toHaveBeenCalledTimes(1);
+});
+
+test('when nothing plays, play song plays only this song, also when repeat fails', async () => {
+  const { store, api, get, banner, setPlayback } = setup();
+  setPlayback(null);
+  api.repeatOff.mockRejectedValueOnce(new SpotifyError('forbidden', 'no'));
+  await store.play(track(5));
   expect(api.playTracks).toHaveBeenCalledWith(['test:track:5']);
-  expect(api.repeatOff.mock.invocationCallOrder[0]).toBeLessThan(api.playTracks.mock.invocationCallOrder[0]);
+  expect(api.addToQueue).not.toHaveBeenCalled();
   expect(banner).not.toHaveBeenCalled();
   expect(get().view).toBe('now');
 });

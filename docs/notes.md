@@ -81,8 +81,10 @@ top. After HTTP 429 it waits as long as Spotify asks.
 
 ## Play song and Artist mix
 
-**Play song** plays one song. **Artist mix** plays it and then up to 20 more
-songs of its artist, from the search. It is not Spotify's radio: the Web API has
+**Play song** puts the song in the queue and skips to it, so your playlist goes
+on after it. If you have other songs in the queue, it waits behind them. When
+nothing plays, it plays only this song. **Artist mix** replaces what plays: the
+song, and then up to 20 more of its artist, from the search. It is not Spotify's radio: the Web API has
 no radio, and [new apps cannot get recommendations](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api).
 Both switch off repeat on the device when it would play one song again and
 again. What plays after the last song is a setting of Spotify: Autoplay.
