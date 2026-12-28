@@ -7,6 +7,9 @@
 
 <sub>Screenshot from a real N810, in demo mode: the music and the cover are invented.</sub>
 
+**[Open Tocata in your browser](https://n810.72.cl/?app=tocata)**, on an emulated
+N810 with invented music. Nothing to install (28 MB).
+
 - **No browser.** React runs in QuickJS and draws native GTK 2 widgets, through
   [maemo-react](https://github.com/mitoyarzun/maemo-react).
 - **No relay server.** The tablet calls the Spotify Web API itself, over HTTPS.
