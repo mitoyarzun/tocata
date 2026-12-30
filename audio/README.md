@@ -2,7 +2,8 @@
 
 This is the first step to play sound on the N810: does a steady stream over
 Wi-Fi play for 10 minutes without a gap? It uses a generated sound and nothing
-from Spotify. **It has not run on the tablet yet.**
+from Spotify. **It has not played sound on the tablet yet.** With `--null`, so
+without sound, it ran on an N810 for 3 minutes, two times, with no dropout.
 
 - `send-test.mjs` runs on a computer. It makes a quiet chord and sends it as
   16-bit, 44.1 kHz stereo over TCP (1.41 Mbit/s).

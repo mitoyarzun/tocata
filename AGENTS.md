@@ -30,9 +30,9 @@ work without it.
 - Check the date and time of the tablet. With a wrong date, HTTPS fails.
 - In the Application manager, open Tools > Application catalogue, tap New, type
   a name and the web address `http://maemo.72.cl`, and leave the other fields.
-- From Browse installable applications, install `n810-modern-tls`:
-  OpenSSL 3.5, curl and current certificates.
-- Then install Tocata. It brings the maemo-react runtime.
+- From Browse installable applications, install Tocata. It brings the
+  maemo-react runtime and `n810-modern-tls`: OpenSSL 3.5, curl and current
+  certificates. The list does not show these two.
 
 The new kernel of n810-modern is not necessary. Do not flash it for Tocata.
 
